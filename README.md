@@ -1,7 +1,9 @@
 # Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two Vertices Meeting Every Triangle in Lean 4
 
-**Version 0.2.0** (Lean and Mathlib `v4.37.0`, Lean's module system; nine theorems are stated in
-`Challenge.lean` and declared in `Solution.lean` for registry comparison).
+**Version 0.2.1** (Lean and Mathlib `v4.37.0`, Lean's module system; nine theorems are stated in
+`Challenge.lean` and declared in `Solution.lean` for registry comparison; docstring, README and
+metadata-only update to version 0.2.0 with zero changes to any Lean theorem statement, definition
+or proof term).
 
 Done: the nine theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
 audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). A model
@@ -11,10 +13,11 @@ against the upstream file returned `MATCH / NON-VACUOUS (4/4)` on 24 December 20
 cross-family blind review of the Lean proofs found no mathematical or kernel objection. For all
 nine theorems of version 0.2.0, a proof-blind statement check returned `MATCH / NON-VACUOUS (9/9)`
 on 25 December 2026, and a cross-family blind adversarial review of the Lean proofs, the Gate-0
-packet and the kernel and comparator evidence found no mathematical or kernel objection. The
-objections of these reviews concerned the citations and metadata of this file and of
-`formalization.yaml`; they are corrected, and the corrected text has not been reviewed again (see
-**AI involvement**). The mathematical proof of the Book Inequality comes from the first blind
+packet and the kernel and comparator evidence found no mathematical or kernel objection. The objections of these reviews concerned the citations and metadata of this file and of
+`formalization.yaml`; they are corrected, and version 0.2.1 further revises docstrings, this file
+and `formalization.yaml` to address the Palomar editorial review of version 0.2.0 without touching
+any Lean theorem statement, definition or proof term (the revised text has not been reviewed again;
+see **AI involvement**). The mathematical proof of the Book Inequality comes from the first blind
 review. Not done: review by a human expert of any part.
 
 Erdős Problem #167 is [Tuza's conjecture](https://www.erdosproblems.com/167): every graph `G`
@@ -48,7 +51,9 @@ six vertices are covered by the `t = 1` template inequality that Proposition 7.1
 preprint verifies by computer (for every graph on six vertices other than `K₆`). Books over
 bipartite cores are 4-colourable, so they are covered by the theorem of Aparna Lakshmanan, Bujtás
 and Tuza (2012). For two *non-adjacent* vertices meeting every triangle, the Two-Hub Theorem is a
-case of Theorem 1.9 of Puleo (2017) and of Corollary 1.2 of the preprint of Jandhyala. Beyond
+case of Corollary 1.2 of the preprint of Jandhyala and, when all spokes from both hubs to the
+remaining vertices are present (the join of an independent set of two vertices with a triangle-free
+graph), of Theorem 1.9 of Puleo (2017). Beyond
 these overlaps the results drop the size, colouring and adjacency restrictions: the Book Lemma
 covers books over an *arbitrary* triangle-free core, including cores with unbounded maximum degree
 and chromatic number, which lie outside the classes settled by the bounded-degree, bounded
@@ -163,43 +168,66 @@ imports. The only `set_option` in the proof files is `maxRecDepth 8000` for the 
   `book C` triangle-free (`canBeMadeTriangleFree_of_cover`), which is the upstream
   `CanBeMadeTriangleFree (2 * k)`.
 * **Sharpness (`Sharp.lean`).** On `Fin 2 ⊕ Bool` the adjacency of `book ⊤` has a computable
-  `DecidableRel` instance, and `decide` checks in the kernel that no single edge meets all four
-  triangles, that the hub edge and the core edge do, and that two triangles share two vertices.
+  `DecidableRel` instance. For `tau = 2`, `decide` checks in the kernel that at most one edge
+  cannot cover all triangles (`K4book_not_one_edge`) and that the hub edge together with the core
+  edge does cover them (`K4book_cover_two`). For `nu = 1`, the packing upper bound
+  (`K4book_packing_le_one`) does not use `decide`: it argues from the cardinalities of the
+  intersection and union of two three-element sets on four vertices
+  (`Finset.card_inter_add_card_union`), while the singleton packing
+  `{{inr false, inl 0, inl 1}}` (`K4book_singleton_packing`) supplies the lower bound.
 * **Two-Hub Theorem (`TwoHub.lean`, `two_hub_thm`).** Let `u`, `v` meet every triangle, `A = N(u) ∖ {v}`,
-  `B = N(v) ∖ {u}`. The triangles are `uvx` with `x ∈ A ∩ B`, `{u} ∪ e` with `e` an edge inside `A`,
-  and `{v} ∪ e` with `e` an edge inside `B`. A *pair* is a matching `Ra` inside `A` together with a
-  matching `Rb` inside `B` sharing no edge with `Ra`; its triangles `{u} ∪ e`, `{v} ∪ e` are
-  pairwise edge-disjoint, so `nu G` is at least the size of any pair (`pairNum`, `pair_spec`,
-  `isTrianglePacking_hubPacking`). A pair of maximum size admits neither an added edge
-  (`no_add_a`, `no_add_b`) nor an exchange (`pair_exchange`). Its *front* `F'` is the set of its
-  edges that lie inside both `A` and `B` and whose vertices lie on no edge of the other matching.
-  The cover `hubCover` consists of the spokes at the vertices of the pair off the front, the edges
-  of the front, and the hub edge if it exists and the front is nonempty or a common neighbour of
-  `u`, `v` lies off the pair. It has at most `2 * |M| - |F'| + t'` edges (`hubCover_card_le`) and
-  meets every triangle (`hubCover_meets`, through `side_meets`, `t_meets` and `front_helper`);
-  the packing has `|M| + t` members, where `t = 1` if a triangle `uvx` with `x` off the pair exists
-  (`isTrianglePacking_insert_T`). The count `t' ≤ |F'| + 2 * t` gives `tau G ≤ 2 * nu G`. The proof
-  uses neither that `u`, `v` are adjacent nor that any spoke exists. The hubs of a book meet every
-  triangle (`book_hubPair`), so the Book Lemma follows a second time (`book_lemma_of_two_hub`).
+  `B = N(v) ∖ {u}`. The triangles are `uvx` with `x ∈ A ∩ B` (present only when `uv` is an edge of
+  `G`), `{u} ∪ e` with `e` an edge inside `A`, and `{v} ∪ e` with `e` an edge inside `B`. A *pair*
+  is a matching `Ra` inside `A` together with a matching `Rb` inside `B` sharing no edge with `Ra`;
+  its triangles `{u} ∪ e`, `{v} ∪ e` are pairwise edge-disjoint, so `nu G` is at least `|Ra| + |Rb|`
+  (`pairNum`, `pair_spec`, `isTrianglePacking_hubPacking`). A pair of maximum size admits neither an
+  added edge (`no_add_a`, `no_add_b`) nor an exchange (`pair_exchange`). Its *front* `F'` is the set
+  of its edges that lie inside both `A` and `B` and whose vertices lie on no edge of the other
+  matching. The cover `hubCover` consists of the spokes at the vertices of the pair off the front,
+  the edges of the front, and the hub edge `uv` if `uv` is an edge and either `F'` is nonempty or a
+  common neighbour `x ∈ A ∩ B` lies off both `Ra` and `Rb`. Each matching contributes two spokes
+  per edge before the front is accounted for, so `hubCover` has at most
+  `2 * (|Ra| + |Rb|) - |F'| + t'` edges (`hubCover_card_le`), where `t' ∈ {0, 1}` indicates whether
+  the cover includes `uv`, and meets every triangle (`hubCover_meets`, through `side_meets`,
+  `t_meets` and `front_helper`). When `t' = 0`, the cover has at most `2 * (|Ra| + |Rb|)` edges and
+  the packing has size `|Ra| + |Rb|`. When `t' = 1`, either `uv` is an edge and some common
+  neighbour `x ∈ A ∩ B` lies off both matchings `Ra` and `Rb` — in which case the triangle `uvx` is
+  available and increases the packing size to `|Ra| + |Rb| + 1` (`isTrianglePacking_insert_T`) — or
+  no such `x` exists, forcing `|F'| ≥ 1` so the front saves at least one edge and the cover has
+  size at most `2 * (|Ra| + |Rb|)`. In every case `tau G ≤ 2 * nu G`. The proof uses neither that
+  `u`, `v` are adjacent nor that any spoke exists. The hubs of a book meet every triangle
+  (`book_hubPair`), so the Book Lemma follows a second time (`book_lemma_of_two_hub`).
 * **Strict Book Lemma (`StrictBook.lean`, `strict_book_lemma_thm`).** A *general cover* of `book C`
-  consists of the hub edge, spokes at some set of core vertices (at both hubs) and some core edges
-  (`genCover`, `genCover_meets`, `genCover_card`). Let `M` be a maximum 2-matching of `C` without
-  odd cycles and `V₁`, `V₂` its vertices of `M`-degree one and two (`strict_book_cover_le`).
+  consists of `u`-spokes at a set `Su` of core vertices, `v`-spokes at a separate set `Sv` of core
+  vertices, some core edges `F`, and an optional extra edge set `E0` (empty or containing the hub
+  edge `uv`) (`genCover`, `genCover_meets`, `genCover_card`). Let `M` be a maximum 2-matching of `C`
+  without odd cycles and `V₁`, `V₂` its vertices of `M`-degree one and two (`strict_book_cover_le`).
   * If a vertex `z` of `C` lies on no edge of `M`, the triangle `uvz` extends the packing of the
-    book by one (`card_le_of_uncovered`, `nu_book_ge_of_uncovered`), while the Book Lemma chain
-    bounds the cover by `2 * |M| ≤ 2 * nu - 2`.
-  * Otherwise (`strict_cover_no_isolated`). If `|V₁| ≥ 4`: the hub edge, both spokes at every
-    vertex of `V₂`, and the core edges with both ends in `V₁`, which form a matching with
-    `2 * |F| ≤ |V₁|` (`cover_and_matching`; the argument of the Book Inequality). If `|V₁| = 0`: all
-    `u`-spokes, all `v`-spokes but at the ends of one edge `xy` of `M`, and `xy`. If `|V₁| = 2`, say
-    `V₁ = {a, b}` (`cover_two_endpoints`): without the edge `ab`, the hub edge and both spokes at
-    `V₂` (`cover_a`); with `ab` and `a` on an edge `ap` of `M`, `p` of `M`-degree two, the hub edge,
-    both spokes at `V₂ ∖ {p}`, and the edges `ab`, `ap`, since `bp` is not an edge of the
-    triangle-free core (`cover_b`); if the edge of `M` at `a` is `ab` itself and `a` has a neighbour
-    `w` of `M`-degree two, swap an edge at `w` for `aw`, which keeps `M` maximum (`even2_swap'`,
-    `swap_case`) and returns to one of the two previous cases; and if `a` and `b` are adjacent only
-    to each other, apply the Book Inequality to `C` without the edge `ab` and add that edge.
-  Every cover has at most `2 * |M| - 1` edges (`strict_book_lemma_thm`, `strict_book_erdos_167_thm`).
+    book to size at least `|M| + 1` (`card_le_of_uncovered`, `nu_book_ge_of_uncovered`), while the
+    Book Lemma chain bounds the cover size by `2 * |M|`. Thus for any upper bound `k` on the size
+    of a triangle packing, `|M| + 1 ≤ k` and the cover has size at most `2 * |M| ≤ 2 * k - 2 ≤ 2 * k - 1`.
+  * Otherwise every core vertex lies on `M` (`strict_cover_no_isolated`). If `|V₁| ≥ 4`: the hub
+    edge (`E0 = {uv}`), both spokes at every vertex of `V₂` (`Su = Sv = V₂`), and the core edges
+    with both ends in `V₁`, which form a matching with `2 * |F| ≤ |V₁|` (`cover_and_matching`; the
+    argument of the Book Inequality). If `|V₁| = 0` (the degree-two branch): the two spoke sets
+    differ and the hub edge is omitted (`E0 = ∅`), taking all `u`-spokes (`Su = V`), all `v`-spokes
+    except at the endpoints of one edge `xy` of `M` (`Sv = V ∖ {x, y}`), and the core edge `xy`;
+    the `u`-spokes at every core vertex already hit every triangle containing both hubs. If
+    `|V₁| = 2`, say `V₁ = {a, b}` (`cover_two_endpoints`): without the edge `ab`, the hub edge and
+    both spokes at `V₂` (`cover_a`); with `ab` and `a` on an edge `ap` of `M`, `p` of `M`-degree
+    two, the hub edge, both spokes at `V₂ ∖ {p}`, and the edges `ab`, `ap`, since `bp` is not an
+    edge of the triangle-free core (`cover_b`); if the edge of `M` at `a` is `ab` itself and `a`
+    has a neighbour `w` of `M`-degree two, swap an edge at `w` for `aw`, which keeps `M` maximum
+    (`even2_swap'`, `swap_case`) and returns to one of the two previous cases; and if `a` and `b`
+    are adjacent only to each other, apply the Book Inequality to `C` without the edge `ab` and add
+    that edge. In every case of this branch (where `M` meets every core vertex), the constructed
+    cover has at most `2 * |M| - 1` edges.
+  Combining the two branches — cover size at most `2 * |M| - 1` with packing size at least `|M|`
+  when `M` meets every core vertex, and cover size at most `2 * |M|` with packing size at least
+  `|M| + 1` when a vertex lies off `M` — yields the common triangle cover bound `2 * k - 1` for
+  any upper bound `k` on the size of a triangle packing (`strict_book_cover_le`), whence
+  `tau (book C) ≤ 2 * nu (book C) - 1` (`strict_book_lemma_thm`) and the upstream-shape statement
+  (`strict_book_erdos_167_thm`).
 * **Equality (`StrictBook.lean`, `book_equality_iff_thm`).** If `C` has more than two vertices the
   strict lemma applies and `nu (book C) ≥ 1` (`nu_book_pos`). If `C` has two vertices and an edge it
   is complete (`complete_of_card_two`), and so is its book: two triangles of a complete graph on
@@ -248,12 +276,15 @@ imports. The only `set_option` in the proof files is `maxRecDepth 8000` for the 
   graph `H` on six vertices other than `K₆` (`t = 1`). Proposition 8.1 (`t = 3`) finds that exactly
   32 of the 1,024 labelled graphs on five vertices admit no such `R`; they form five isomorphism
   classes, `K̄₅` (edgeless), `K_{1,4}`, `K₃ ⊔ K₂`, the bowtie `K₁ ∨ 2K₂` and `K₅`. The Book
-  Inequality does not prove that template inequality for general `t` and `R`. What it proves,
-  uniformly for every finite simple graph `G` with an edge, is its `t = 1` case at `R = F`, in the
-  form `1 + f(G) ≤ 2 beta(G)`: for a 2-cover `(S, F)` of minimum cost,
-  `1 + |F| + 2 q(F) ≤ 1 + f(G) ≤ 2 beta(G)`, where `beta(G)` is a maximum over all edges of `G`,
-  while `p(R)` counts only the triangles `uvx`, `uxy`, `vxy` with `xy ∈ R`. It gives no case with
-  `t = 3`. Books over triangle-free cores with at most six vertices are covered by Proposition 7.1
+  Inequality does not prove Gupta's template inequality (even at `t = 1` and `R = F`), and gives
+  no case with `t = 3`. Rather, it is a related inequality with a different packing parameter:
+  uniformly for every finite simple graph `G` with an edge and a minimum-cost 2-cover `(S, F)`,
+  it proves `1 + |F| + 2 q(F) ≤ 1 + f(G) ≤ 2 beta(G)`, where `beta(G)` maximizes over all core
+  edges of `G`, whereas Gupta's `p(R)` restricts which core edges can contribute packing triangles
+  to edges in `R`. The two inequalities are distinct: for example, on a three-edge star `K_{1,3}`,
+  a minimum 2-cover can take `S` to be the center vertex and `F = ∅`, making Gupta's left-hand
+  side `1 + 0 + 2 · 1 = 3` while the packing restricted to `F = ∅` has at most one triangle
+  through both hubs (`2 p(∅) ≤ 2`), whereas `beta(K_{1,3}) = 2` gives `2 beta(K_{1,3}) = 4`. Books over triangle-free cores with at most six vertices are covered by Proposition 7.1
   as well as by the Book Lemma, which has no bound on the size of the core. No text of this
   repository is taken from the preprint.
 * The upstream-shape theorems, the `K₄` sharpness example and the Lean 4 formalization are new to
@@ -332,8 +363,10 @@ third-party preprints, and none of these repositories was checked by us):
   with `t = 1`, respectively `t = 3` (Lemma 6.3). Proposition 7.1 verifies that inequality by computer
   for every graph on six vertices other than `K₆`; Proposition 8.1, for five vertices and `t = 3`, finds
   exactly 32 of the 1,024 labelled graphs with no such `R`, in five isomorphism classes. The Book
-  Inequality proves the case `t = 1` at `R = F`, with the packing taken over all edges of the graph, for
-  every graph with an edge, and not the template inequality for general `t, R` (**Provenance**).
+  Inequality is a related inequality for every graph with an edge that uses a different packing
+  parameter (`beta(G)` over all core edges rather than Gupta's `p(R)` restricted to edges in `R`),
+  and does not prove Gupta's template inequality at `t = 1, R = F` or for general `t, R`
+  (**Provenance**).
   **Kandasamy** ([arXiv:2610.15269](https://arxiv.org/abs/2610.15269), maximum degree at most 10).
 * **S. Aparna Lakshmanan, Csilla Bujtás and Zsolt Tuza**, *Small edge sets meeting all triangles of
   a graph*, Graphs and Combinatorics **28**(3) (2012), 381–392,
@@ -449,6 +482,12 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
   errors and stale review statements; these are corrected in this version, and the corrected text
   has not been reviewed again. Neither check covered the correctness of the third-party work cited
   under **Prior work**.
+- **Version 0.2.1 docstring, README and metadata revisions (25 December 2026, Gemini Neon (High)):**
+  addressed both requested changes and all seven comments from the Palomar editorial review of
+  version 0.2.0 (`TwoHub.lean`, `StrictBook.lean`, `Sharp.lean` docstrings only, plus `README.md`,
+  `formalization.yaml`, `CITATION.cff` and `.github/workflows/palomar-preflight.yml`), with zero
+  changes to any Lean theorem statement, definition or proof term. The revised prose has not been
+  reviewed again.
 - **Human review and publication:** pending. No human expert has reviewed the Lean source.
 
 ## Citation

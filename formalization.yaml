@@ -32,10 +32,11 @@ project:
     Gupta's preprint, and books over bipartite cores by the theorem of Aparna Lakshmanan, Bujtás
     and Tuza (2012) for 4-colourable graphs. For two non-adjacent vertices the Two-Hub Theorem is
     the case |S| = 2 of Corollary 1.2 of the preprint of Jandhyala (hexagon:2612.03499v1) and, with
-    all spokes present, the case k = 2 of Theorem 1.9 of Puleo (2017). The Book Inequality is the
-    case t = 1 at R = F of the template inequality of Gupta's Lemma 6.3, with the packing taken
-    over all edges of G and not only over R; it is not a proof of that inequality for general t
-    and R.
+    all spokes present, the case k = 2 of Theorem 1.9 of Puleo (2017). The Book Inequality
+    1 + f(G) <= 2 beta(G) is related to the t = 1 template inequality of Gupta's Lemma 6.3, but
+    uses a different packing parameter (beta(G) maximizes over all core edges of G, whereas Gupta's
+    p(R) restricts which core edges can contribute packing triangles to edges in R); it does not
+    prove Gupta's template inequality at R = F or for general t and R.
   authors:
     - "Nicolas Fernando Martini"
   responsible_maintainers:
@@ -167,8 +168,9 @@ sources:
       Book167.book_erdos_167 in terms of the upstream SimpleGraph.CanBeMadeTriangleFree, the
       conversion of a triangle cover into an edge set whose deletion leaves a triangle-free graph
       (canBeMadeTriangleFree_of_cover), and the example Book167.K4_sharp in the project's terms
-      (tau and nu of the book over a single edge on Fin 2 ⊕ Bool, checked by the kernel on the
-      finite graph) were new to version 0.1.0. New to version 0.2.0 and not taken from any source:
+      (tau and nu of the book over a single edge on Fin 2 ⊕ Bool, where decide checks the two
+      cover facts and the packing bound uses set-cardinality intersection and union on four
+      vertices together with a singleton packing) were new to version 0.1.0. New to version 0.2.0 and not taken from any source:
       the equality characterization Book167.book_equality_iff (book_equality_iff_thm, with
       tau_spec, nu_book_pos and the lemmas on complete graphs on four vertices of StrictBook.lean);
       the statement of Book167.strict_book_erdos_167 and Book167.two_hub_erdos_167 in terms of the
@@ -193,8 +195,11 @@ sources:
       Independently proved here: the fact stated by the textbook theorem erdos_167.variants.K4,
       that K4 has at most one edge-disjoint triangle and cannot be made triangle-free by deleting
       one edge. Book167.K4_sharp states it as tau = 2 and nu = 1 for the book over a single edge
-      on the vertex type Fin 2 ⊕ Bool, with a separate proof by kernel evaluation; it is not the
-      upstream statement (which is in terms of SimpleGraph.IsTrianglePacking and
+      on the vertex type Fin 2 ⊕ Bool, with a separate proof in which decide checks that at most
+      one edge cannot cover all triangles and that the hub edge and core edge cover them, while
+      the packing upper bound uses the cardinalities of the intersection and union of two
+      three-element sets on four vertices and a singleton packing supplies the lower bound; it is
+      not the upstream statement (which is in terms of SimpleGraph.IsTrianglePacking and
       SimpleGraph.CanBeMadeTriangleFree on Fin 4) and the repository neither imports nor checks
       the upstream proof. Book167.book_equality_iff (version 0.2.0) characterizes the books with
       tau = 2 nu as the books over a core with exactly two vertices, which are the complete graph
@@ -316,25 +321,29 @@ sources:
     type: "preprint"
     id: "https://arxiv.org/abs/2608.06538"
     location: "Question 12.4; Section 6 (Lemmas 6.2 and 6.3, inequality (4)); Propositions 7.1 and 8.1"
-    relationship: "independently-proves"
+    relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
       Not proved here: the template inequality of its Section 6 (Lemma 6.3, inequality (4)), t +
       |R| + 2 q(R) <= 2 p(R) for some set R of edges of the core, with t = 1 for an edge of triangle
       codegree six and t = 3 for codegree five; and not its Question 12.4, whether every K5-free
-      graph satisfies tau <= 2 nu. Independently proved here, in a different form: its case t = 1
-      at R = F, as the Book Inequality 1 + f(G) <= 2 beta(G) for every finite simple graph G with
-      an edge (Book167.book_inequality), with the packing taken over all edges of G and not only
-      over R, where inequality (4) has 2 p(R); it is not a proof of inequality (4) for general t
-      and R and gives no case with t = 3. Its b(R) is the same notion as the project's
-      Even2Matching (an edge set that is the disjoint union of two matchings). Its Proposition 7.1
-      verifies inequality (4) by computer for every graph on six vertices other than K6 (t = 1),
-      which covers the books over triangle-free cores with at most six vertices; its Proposition
-      8.1 (t = 3, five vertices) finds that exactly 32 of the 1,024 labelled graphs admit no such
-      R, in five isomorphism classes (the edgeless graph, K1,4, the union of K3 and K2, the bowtie
-      K1 join 2K2, and K5). The Book Lemma covers cores of every size. Its Lemma 6.2 is the
-      packing formula for the triangles meeting two hubs, which the project used only as a
-      cross-check. No text of the project is taken from the preprint.
+      graph satisfies tau <= 2 nu. Book167.book_inequality (1 + f(G) <= 2 beta(G) for every finite
+      simple graph G with an edge) is a related inequality with a different packing parameter and
+      does not prove Gupta's inequality (4) even at t = 1 and R = F: beta(G) maximizes over
+      2-matchings using all core edges of G, whereas Gupta's p(R) restricts which core edges can
+      contribute packing triangles to edges in R. For example, on a three-edge star K_{1,3}, a
+      minimum 2-cover can take S to be the center vertex and F empty, giving Gupta's left-hand
+      side 1 + 0 + 2 * 1 = 3 while the packing restricted to F = empty has at most one triangle
+      through both hubs (2 p(empty) <= 2), whereas beta(K_{1,3}) = 2 gives 2 beta(K_{1,3}) = 4. It
+      gives no case with t = 3. Gupta's b(R) is the same notion as the project's Even2Matching (an
+      edge set that is the disjoint union of two matchings). Its Proposition 7.1 verifies
+      inequality (4) by computer for every graph on six vertices other than K6 (t = 1), which
+      covers books over triangle-free cores with at most six vertices; its Proposition 8.1 (t = 3,
+      five vertices) finds that exactly 32 of the 1,024 labelled graphs admit no such R, in five
+      isomorphism classes (the edgeless graph, K1,4, the union of K3 and K2, the bowtie K1 join
+      2K2, and K5). The Book Lemma covers cores of every size. Its Lemma 6.2 is the packing
+      formula for the triangles meeting two hubs, which the project used only as a cross-check. No
+      text of the project is taken from the preprint.
   - title: "An improved upper bound for Tuza's conjecture via 2-colorable triangle families"
     authors:
       - "Lixing Yi"
@@ -543,7 +552,7 @@ fidelity:
     identical to the source files.
 
 review:
-  status: "agent-reviewed for all nine theorems (versions 0.1.0 and 0.2.0) by a model family other than the one that wrote the Lean code; not reviewed by a human"
+  status: "agent-reviewed for all nine theorems (versions 0.1.0, 0.2.0 and 0.2.1) by a model family other than the one that wrote the Lean code; not reviewed by a human"
   reviewers:
     - "Independent proof-blind statement check of the Lean statements of version 0.1.0 against the upstream file (Gemini Neon (High), 24 December 2026)"
     - "Independent cross-model blind adversarial review of the Lean proofs and the verification evidence of version 0.1.0 (Gemini Neon (High), 24 December 2026)"
@@ -586,8 +595,11 @@ review:
     local module, the out-of-band axiom audit of the nine public theorems and their nine backing
     theorems (scripts/lean_gate.py), the Challenge/Solution statement identity
     (scripts/check_statements.py), the Comparator on the nine named theorems, and second-kernel
-    dry runs. These reviews were made by AI models; they do not replace expert review. No human
-    expert has reviewed the Lean source. Publication is pending the author's review.
+    dry runs. Version 0.2.1 applies docstring, README.md and formalization.yaml revisions
+    addressing the Palomar editorial review of version 0.2.0 with zero changes to any Lean
+    theorem statement, definition or proof term; the revised text has not been reviewed again.
+    These reviews were made by AI models; they do not replace expert review. No human expert has
+    reviewed the Lean source.
 
 alignment:
   namespace: "Book167"
@@ -733,5 +745,6 @@ alignment:
 
 acknowledgements: >-
     Mathlib community, Lean FRO, the Formal Conjectures authors, the maintainers of
-    erdosproblems.com, and the authors of the prior work cited above, including Gregory Puleo and
-    Vamshi Jandhyala for the independent-set case of the two-vertex statement.
+    erdosproblems.com, and the authors of the prior work cited above, including Gregory Puleo
+    (for joins of an independent set with a triangle-free graph) and Vamshi Jandhyala (for the
+    independent-set case of the two-vertex statement).

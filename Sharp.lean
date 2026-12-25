@@ -8,6 +8,12 @@ public import Book
 For the core `C = ⊤` on two vertices (a single edge) the book `book C` is `K₄`, with
 `tau = 2` and `nu = 1`.  Hence the constant `2` in the Book Lemma cannot be improved, and
 the upstream statement `CanBeMadeTriangleFree G (2 * k)` is tight already for `k = 1`.
+
+For `tau = 2`, `decide` checks in the kernel that at most one edge cannot cover all triangles
+(`K4book_not_one_edge`) and that the hub edge together with the core edge does cover them
+(`K4book_cover_two`).  For `nu = 1`, the packing upper bound (`K4book_packing_le_one`) does not
+use `decide`: it uses the cardinalities of the intersection and union of two three-element sets
+on four vertices, while a singleton packing (`K4book_singleton_packing`) supplies the lower bound.
 -/
 
 @[expose] public section

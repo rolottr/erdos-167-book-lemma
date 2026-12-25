@@ -16,13 +16,15 @@ and `tau (book C) = 2 * nu (book C)` holds exactly when `C` has two vertices.
 Let `M` be a maximum 2-matching of `C` without odd cycles (`beta C = |M|`).
 
 * If a vertex `z` of `C` lies on no edge of `M`, the triangles `uxy`, `vxy` for `xy` in the two colour
-  classes of `M` and the triangle `uvz` are pairwise edge-disjoint, so `nu (book C) ≥ beta C + 1`, while
-  `tau (book C) ≤ 1 + f C ≤ 2 * beta C` (the Book Lemma chain).
+  classes of `M` and the triangle `uvz` are pairwise edge-disjoint, so any packing bound `k` satisfies
+  `|M| + 1 ≤ k` (and `nu (book C) ≥ |M| + 1`), while the Book Lemma chain gives a cover of size at most
+  `1 + f C ≤ 2 * |M| ≤ 2 * k - 2 ≤ 2 * k - 1`.
 * Otherwise every vertex of `C` lies on `M`.  Then a triangle cover of `book C` of size at most
-  `2 * |M| - 1` is built directly from the degrees in `M`, with `V₁`, `V₂` the vertices of `M`-degree
-  one and two.
-  * `|V₁| = 0`: all `u`-spokes, all `v`-spokes but at the ends `x`, `y` of one edge of `M`, and `xy`
-    (size `2 * |M| - 1`).
+  `2 * |M| - 1` (hence at most `2 * k - 1` for any packing bound `k ≥ |M|`) is built directly from the
+  degrees in `M`, with `V₁`, `V₂` the vertices of `M`-degree one and two.
+  * `|V₁| = 0`: all `u`-spokes (`Su = V`), all `v`-spokes except at the ends `x`, `y` of one edge of
+    `M` (`Sv = V ∖ {x, y}`), and the core edge `xy`, omitting the hub edge (`E0 = ∅`, since the
+    `u`-spokes at every core vertex already meet every triangle containing both hubs; size `2 * |M| - 1`).
   * `|V₁| ≥ 4`: the hub edge, both spokes at every vertex of `V₂`, and the edges inside `V₁`, which form
     a matching (the argument of the Book Inequality).
   * `|V₁| = 2`, say `V₁ = {a, b}`: if `ab` is not an edge, the hub edge and both spokes at `V₂`.  If
@@ -46,7 +48,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-! ## A general family of book covers -/
 
 /-- A cover of the book by the `u`-spokes at `Su`, the `v`-spokes at `Sv`, the lifted core edges `F`,
-and further edges `E0` (the hub edge). -/
+and optional extra edges `E0` (empty or containing the hub edge). -/
 noncomputable def genCover (Su Sv : Finset V) (F : Finset (Sym2 V))
     (E0 : Finset (Sym2 (V ⊕ Bool))) : Finset (Sym2 (V ⊕ Bool)) :=
   Su.image (spoke false) ∪ Sv.image (spoke true) ∪ F.image coreEdge ∪ E0

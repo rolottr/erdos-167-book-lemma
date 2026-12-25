@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two Vertices Meeting Every Triangle in Lean 4"
 type: software
-version: "0.2.0"
+version: "0.2.1"
 date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-167-book-lemma"
@@ -20,8 +20,8 @@ abstract: >-
   sharpness example (tau = 2, nu = 1), the Strict Book Lemma tau(B(C)) <= 2 nu(B(C)) - 1 for
   every C with more than two vertices, the equality case tau = 2 nu exactly for the book over a
   core with two vertices, and the Two-Hub Theorem tau(G) <= 2 nu(G) for every graph G with two
-  vertices meeting every triangle (the non-adjacent case of which is due to Puleo and to a
-  preprint of Jandhyala). These graphs are K5-free, so these are instances of the K5-free case
+  vertices meeting every triangle (the non-adjacent case of which is due to a preprint of
+  Jandhyala and, when all spokes are present, to Puleo). These graphs are K5-free, so these are instances of the K5-free case
   posed as Question 12.4 in Gupta's 2026 preprint. The full conjecture remains open.
 keywords:
   - Erdős problems

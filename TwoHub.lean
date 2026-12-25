@@ -10,10 +10,11 @@ For every finite simple graph `G` with two vertices `u`, `v` that meet every tri
 
 The proof does not use that `u` and `v` are adjacent, nor that any spoke exists.  Put
 `A = N(u) ∖ {v}`, `B = N(v) ∖ {u}`, `H_A = G[E(A)]`, `H_B = G[E(B)]`.  The triangles of `G` are the
-triangles `T_x = uvx` with `x ∈ A ∩ B`, the triangles `{u} ∪ e` with `e ∈ H_A` and the triangles
-`{v} ∪ e` with `e ∈ H_B`.  A *pair* is a matching `Ra ⊆ H_A` together with a matching `Rb ⊆ H_B`
-that shares no edge with `Ra`.  The triangles `{u} ∪ e`, `e ∈ Ra`, and `{v} ∪ e`, `e ∈ Rb`, are
-pairwise edge-disjoint, so `nu G` is at least the size of any pair.  Fix a pair of maximum size.
+triangles `T_x = uvx` with `x ∈ A ∩ B` (present only when `uv` is an edge of `G`), the triangles
+`{u} ∪ e` with `e ∈ H_A`, and the triangles `{v} ∪ e` with `e ∈ H_B`.  A *pair* is a matching
+`Ra ⊆ H_A` together with a matching `Rb ⊆ H_B` that shares no edge with `Ra`.  The triangles
+`{u} ∪ e`, `e ∈ Ra`, and `{v} ∪ e`, `e ∈ Rb`, are pairwise edge-disjoint, so `nu G` is at least the
+size `|Ra| + |Rb|` of any pair.  Fix a pair of maximum size.
 
 * The spokes at the vertices of `Ra` (at `u`) and of `Rb` (at `v`) meet every triangle whose edge
   lies in `H_A ∪ H_B` and touches the pair; a triangle on an edge that avoids `Ra` lies in `Rb`,
@@ -24,13 +25,21 @@ pairwise edge-disjoint, so `nu G` is at least the size of any pair.  Fix a pair 
   its vertices is met by a spoke at its other vertex, because the exchange that would otherwise
   replace the edge by that triangle's edge and move it to the other matching makes the pair
   larger (`pair_exchange`).
-* A triangle `uvx` with `x` off the pair is met by the hub edge, which then also gives a larger
-  packing; a triangle `uvx` with `x` on `F'` is met by the hub edge, which exists since `x` is a
-  common neighbour and the triangle exists.
+* A triangle `uvx` through a common neighbour `x ∈ A ∩ B` exists only when `uv` is an edge of `G`.
+  Any such triangle is already met by a spoke unless `x` lies off both matchings `Ra` and `Rb` or
+  on `F'`; in either case the cover includes the hub edge `uv`.  Increasing the packing size from
+  `|Ra| + |Rb|` to `|Ra| + |Rb| + 1` via `uvx` (`isTrianglePacking_insert_T`) requires both that
+  `uv` is an edge and that `x` lies off both `Ra` and `Rb`.
 
-The cover has at most `2 * |Ra| + |Rb| - |F'| + 1` edges and the packing at least
-`|Ra| + |Rb|` members (one more when the hub edge is used for a vertex off the pair), whence
-`tau G ≤ 2 * nu G`.
+Each matching contributes two spokes per edge before the front `F'` is accounted for, so the cover
+`hubCover` has at most `2 * (|Ra| + |Rb|) - |F'| + t'` edges (`hubCover_card_le`), where
+`t' ∈ {0, 1}` indicates whether the cover includes the hub edge `uv` (namely `t' = 1` when `uv` is
+an edge and either `F'` is nonempty or some common neighbour `x ∈ A ∩ B` lies off both `Ra` and
+`Rb`).  When `t' = 0`, the cover has at most `2 * (|Ra| + |Rb|)` edges and the packing has size
+`|Ra| + |Rb|`.  When `t' = 1`, either `uv` is an edge with a common neighbour `x` lying off both
+`Ra` and `Rb` — so `uvx` increases the packing size to `|Ra| + |Rb| + 1` — or no such `x` exists,
+in which case the front `F'` is nonempty (`|F'| ≥ 1`) and saves at least one edge in the cover
+bound, leaving at most `2 * (|Ra| + |Rb|)` cover edges.  In every case `tau G ≤ 2 * nu G`.
 -/
 
 @[expose] public section
