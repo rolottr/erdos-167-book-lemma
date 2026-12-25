@@ -1,9 +1,12 @@
 # Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two Vertices Meeting Every Triangle, and for Graphs with Three Such Vertices One of Which Forms No Diamond with Either of the Other Two in Lean 4
 
-**Version 0.3.0** (Lean and Mathlib `v4.37.0`, Lean's module system; thirteen theorems are stated in
-`Challenge.lean` and proved in `Solution.lean` for registry comparison). It extends version 0.2.1
-by the Three-Hub Theorem, its upstream-shape form, its form in terms of 4-cliques and the
-K5-freeness of its class; the nine theorem statements and proofs of version 0.2.1 are unchanged.
+**Version 0.3.1** (Lean and Mathlib `v4.37.0`, Lean's module system; thirteen theorems are stated in
+`Challenge.lean` and proved in `Solution.lean` for registry comparison; metadata-only update to
+version 0.3.0 shortening `project.name` in `formalization.yaml` to satisfy Palomar's 300-character
+field limit, with zero changes to any Lean file, `comparator.json`, or verification script). It
+extends version 0.2.1 by the Three-Hub Theorem, its upstream-shape form, its form in terms of
+4-cliques and the K5-freeness of its class; the nine theorem statements and proofs of version 0.2.1
+are unchanged.
 
 Done: the thirteen theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
 audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). A model
@@ -682,6 +685,11 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
   replaced by one whose numbers the verifier checks. No Lean definition, theorem statement or proof changed,
   and `comparator.json` is byte-identical. The seven comments of the Palomar editorial review of
   version 0.2.1 are addressed in the same pass. The corrected text has not been reviewed again.
+- **Metadata-only update for version 0.3.1 (25 December 2026, Gemini Neon (High)):** shortened
+  `project.name` in `formalization.yaml` from 343 to 236 characters to satisfy the Palomar Registry
+  300-character limit, updated `CITATION.cff`, `README.md`, and `formalization.yaml` version notes
+  to `0.3.1`, and bumped the preflight `request_id` to `pal167book06`. Zero changes to any `.lean`
+  file, `comparator.json`, build file, or verification script. Not reviewed again.
 - **Human review and publication:** pending. No human expert has reviewed the Lean source.
 
 ## Citation
