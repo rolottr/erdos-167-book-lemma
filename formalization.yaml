@@ -9,18 +9,23 @@ project:
     a set of edges meeting every triangle; in Lean the statement is Erdos167.erdos_167, the
     proposition of FormalConjectures/ErdosProblems/167.lean of google-deepmind/formal-conjectures
     at commit 92123779a5974d3bdd8e5b662b8e9f1fad8d816c, taken word for word. The conjecture is
-    open and is not claimed. This entry proves one uniform class of instances. A book B(C) over a
-    graph C with at least one edge consists of two adjacent hubs, all spokes from the hubs to the
-    vertices of C, and the edges of C. It proves in Lean 4 the Book Inequality f(G) <= 2 beta(G) - 1
-    for every finite simple graph G with an edge (Book167.book_inequality), where beta(G) is the
-    maximum size of a 2-matching of G whose edge set is the disjoint union of two matchings and
-    f(G) the minimum cost 2|S| + |F| of a 2-cover (S, F); the Book Lemma tau(B(C)) <= 2 nu(B(C))
-    for every triangle-free C with an edge (Book167.book_lemma); the same theorem in the shape of
-    the upstream statement, that B(C) can be made triangle-free by deleting at most 2k edges
-    whenever every triangle packing of B(C) has at most k members (Book167.book_erdos_167); and
-    the sharpness example B(K2) = K4 with tau = 2 and nu = 1 (Book167.K4_sharp). A book over a
-    non-empty triangle-free core is K5-free, so the Book Lemma is an instance of the K5-free case
-    posed as Question 12.4 in Gupta's 2026 preprint; that case and the conjecture remain open.
+    open and is not claimed. This entry proves in Lean 4 one uniform family of instances. A book
+    B(C) over a graph C with at least one edge consists of two adjacent hubs, all spokes from the
+    hubs to the vertices of C, and the edges of C. The four compared theorems are: the Book
+    Inequality f(G) <= 2 beta(G) - 1 uniformly for every finite simple graph G with an edge
+    (Book167.book_inequality), which establishes the t = 1, R = F case (1 + f(G) <= 2 beta(G),
+    with packing taken over E(G) rather than restricted to R) of Gupta's Section 6 template
+    inequality and does not prove the general (t, R) template; the Book Lemma
+    tau(B(C)) <= 2 nu(B(C)) for every finite triangle-free core C with an edge
+    (Book167.book_lemma); the same theorem in the shape of the upstream statement, that B(C) can
+    be made triangle-free by deleting at most 2k edges whenever every triangle packing of B(C) has
+    at most k members (Book167.book_erdos_167); and the sharpness example B(K2) = K4 with tau = 2
+    and nu = 1 (Book167.K4_sharp). A book over a non-empty triangle-free core is K5-free, so the
+    Book Lemma covers this uniform class within the K5-free case (Gupta, Question 12.4); it
+    overlaps with Aparna Lakshmanan, Bujtás and Tuza (2012) on bipartite cores (where B(C) is
+    4-colourable) and with Gupta's Proposition 7.1 finite computer checks (t = 1, order <= 6),
+    while also covering non-bipartite triangle-free cores of arbitrary order, degree and chromatic
+    number. Both the general K5-free case and the full conjecture remain open.
   authors:
     - "Nicolas Fernando Martini"
   responsible_maintainers:
@@ -196,16 +201,21 @@ sources:
     relationship: "independently-proves"
     author_endorsement: "not-contacted"
     note: >-
-      Independently proved here, in uniform form: the template inequality of its Section 6
-      (Lemma 6.3, inequality (4)), t + |R| + 2 q(R) <= 2 p(R), of which the Book Inequality
-      1 + f(G) <= 2 beta(G) is the case t = 1, R = F, for every graph G. Its b(R) is the same
-      notion as the project's Even2Matching (an edge set that is the disjoint union of two
-      matchings); its Propositions 7.1 and 8.1 verify the template inequality by computer for the
-      cores on six and five vertices other than the complete ones, which overlap with the small
-      instances of the Book Lemma; the Book Lemma covers cores of every size. Its Lemma 6.2 is the
-      packing formula for the triangles meeting two hubs, which the project used only as a
-      cross-check. No text of the project is taken from the preprint. Not proved here: its
-      Question 12.4, whether every K5-free graph satisfies tau <= 2 nu.
+      Independently proved here for the identified case t = 1, R = F: Book167.book_inequality
+      proves 1 + f(G) <= 2 beta(G) (with the 2-matching packing taken over all edges E(G) rather
+      than restricted to a proper subset R) uniformly over every finite simple graph G with an
+      edge. This is the t = 1, R = F case of Gupta's Section 6 template inequality (Lemma 6.3,
+      inequality (4), t + |R| + 2 q(R) <= 2 p(R)); this submission does not prove Gupta's full
+      template inequality for general t and R. Gupta's b(R) is the same notion as the project's
+      Even2Matching (an edge set that is the disjoint union of two matchings). Gupta's computer
+      checks distinguish Proposition 7.1 (6 vertices, t = 1, all graphs except K6, which overlaps
+      with Book167.book_inequality and Book167.book_lemma on triangle-free cores of at most 6
+      vertices) from Proposition 8.1 (5 vertices, t = 3, 32 labelled graphs in 5 isomorphism
+      classes). The uniform Book Lemma covers triangle-free cores of every finite size. Gupta's
+      Lemma 6.2 is the packing formula for the triangles meeting two hubs, used here only as a
+      cross-check. No text of the project is taken from the preprint. Not proved here: Gupta's
+      general (t, R) template inequality and Question 12.4 (whether every K5-free graph satisfies
+      tau <= 2 nu).
   - title: "Small edge sets meeting all triangles of a graph"
     authors:
       - "S. Aparna Lakshmanan"
@@ -231,15 +241,16 @@ sources:
     note: >-
       Discrete Mathematics 344(4) (2021), Article 112281. Proves the conjecture for triangulations
       and for graphs of treewidth at most 6. Not used.
-  - title: "Tuza's conjecture for graphs with maximum average degree smaller than 7"
+  - title: "Tuza's conjecture for graphs with maximum average degree less than 7"
     authors:
       - "Gregory J. Puleo"
-    type: "preprint"
+    type: "paper"
     id: "https://arxiv.org/abs/1308.2211"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      Proves the conjecture for graphs of maximum average degree smaller than 7. Not used.
+      European Journal of Combinatorics 49 (2015), 134-152 (arXiv:1308.2211). Proves the
+      conjecture for graphs of maximum average degree less than 7. Not used.
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/92123779a5974d3bdd8e5b662b8e9f1fad8d816c/FormalConjectures/ErdosProblems/167.lean"
@@ -304,7 +315,9 @@ automation:
         (con-ron, nanoda). The kernel checks, not the agents, are what the results rest on.
       prompting_notes: >-
         The Lean proofs and the scripts were written by the agents from the reviewer's text and
-        the first-round note, under the author's supervision; the author decides on publication.
+        the first-round note, under the author's supervision; the author authorized publication of
+        versions 0.1.0 and 0.1.1. Version 0.1.1 updates metadata and documentation only, leaving
+        all Lean files, comparator.json, build files and scripts byte-identical to version 0.1.0.
   notes: >-
     All proof obligations of Solution.lean and of the five files it imports are checked by Lean's
     kernel. The match of the upstream definitions and statement is a word-for-word text comparison
@@ -337,7 +350,6 @@ review:
     - "Independent proof-blind statement check of the Lean statements against the upstream file (Gemini Neon (High), 24 December 2026)"
     - "Independent cross-model blind adversarial review of the Lean proofs and the verification evidence (Gemini Neon (High), 24 December 2026)"
     - "Independent cross-model blind mathematical review of the first-round packet (Gemini Neon (High), 24 December 2026)"
-    - "Nicolas Fernando Martini"
   notes: >-
     Three reviews by a model family other than the one that wrote the Lean code (Gemini Neon
     (High)) were completed on 24 December 2026, none of them by a human. (1) Blind review of the
@@ -352,12 +364,16 @@ review:
     evidence, including an independent re-execution of the exact-arithmetic verifier of the
     companion research packet, which reproduced the author's digests: no objection to the
     mathematics, the proofs or the kernel checks. Its objections concerned the citations and
-    metadata of README.md and of this file; they are corrected, and the corrected text has not
-    been reviewed again. The mechanical checks are lake build, leanchecker kernel replay of every
-    local module, the out-of-band axiom audit of the four public theorems and their backing
-    theorems (scripts/lean_gate.py), the Challenge/Solution statement identity
-    (scripts/check_statements.py) and the Comparator on the four named theorems. No human expert
-    has reviewed the Lean source. Publication is pending the author's review.
+    metadata of README.md and of this file; they were corrected in version 0.1.0, and version
+    0.1.1 updates only README.md, formalization.yaml, CITATION.cff and the preflight request_id
+    to address Palomar editorial review feedback while keeping every Lean file and comparator.json
+    byte-identical to version 0.1.0. The mechanical checks are lake build, leanchecker kernel
+    replay of every local module, the out-of-band axiom audit of the four public theorems and
+    their backing theorems (scripts/lean_gate.py), the Challenge/Solution statement identity
+    (scripts/check_statements.py), the Comparator on the four named theorems, and second-kernel
+    verification (con-ron and nanoda). Nicolas Fernando Martini supervised the workflow and
+    authorized publication, but no separate human review (by the author or an external expert) of
+    the Lean source has been completed; accordingly, no human reviewer is listed under reviewers.
 
 alignment:
   namespace: "Book167"

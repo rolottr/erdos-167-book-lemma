@@ -1,16 +1,21 @@
 # Books over Triangle-Free Cores Satisfy Tuza's Inequality: the Book Inequality and the Book Lemma in Lean 4
 
-**Version 0.1.0** (Lean and Mathlib `v4.37.0`, Lean's module system; four theorems are stated in
-`Challenge.lean` and declared in `Solution.lean` for registry comparison).
+**Version 0.1.1** (Lean and Mathlib `v4.37.0`, Lean's module system; four theorems are stated in
+`Challenge.lean` and declared in `Solution.lean` for registry comparison; version 0.1.1 is a
+metadata- and documentation-only update over version 0.1.0, leaving all Lean files,
+`comparator.json`, build files and scripts byte-identical).
 
 Done: the four theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
 audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). On 24
 December 2026 an independent proof-blind statement check of the Lean statements against the
 upstream file returned `MATCH / NON-VACUOUS (4/4)`, and an independent cross-family blind review
 of the Lean proofs found no mathematical or kernel objection; its objections to the citations and
-metadata of this file and of `formalization.yaml` are corrected (see **AI involvement**). The
-mathematical proof of the Book Inequality comes from an earlier blind review. Not done: review by
-a human expert.
+metadata of this file and of `formalization.yaml` were corrected in version 0.1.0, and version
+0.1.1 clarifies the human-review status, Gupta template scope and opening scope wording following
+registry editorial feedback (see **AI involvement**). The mathematical proof of the Book
+Inequality comes from an earlier blind review. Author supervision: Nicolas Fernando Martini
+supervised the workflow and authorized publication. Not done: separate human review (by the author
+or an external expert) of the Lean source.
 
 Erdős Problem #167 is [Tuza's conjecture](https://www.erdosproblems.com/167): every graph `G`
 satisfies `τ(G) ≤ 2 ν(G)`, where `ν(G)` is the maximum number of pairwise edge-disjoint triangles
@@ -29,12 +34,17 @@ the vertices of `C`, and the edges of `C`:
 | `Book167.K4_sharp` | **Sharpness.** The book over a single edge is `K₄`, with `tau = 2` and `nu = 1`, so the constant `2` cannot be improved |
 
 The book `B(C)` over a non-empty triangle-free core is `K₅`-free (its largest clique is `{u, v}`
-plus an edge of `C`). So the Book Lemma is a new instance of the `K₅`-free case: it covers books
-over an *arbitrary* triangle-free core, including cores with unbounded maximum degree and chromatic
-number, which lie outside the classes settled by the bounded-degree, bounded maximum-average-degree
-and `k`-colourable results listed under **Prior work**. For example `B(C₅ □ C₅)` has maximum degree
-`26`, chromatic number `5` (a core vertex is adjacent to both hubs, so the core cannot use their two
-colours) and average degree `202/27`, and it is non-planar and not chordal.
+plus an edge of `C`), so the Book Lemma establishes Tuza's inequality uniformly for this family of
+`K₅`-free graphs over arbitrary finite triangle-free cores with an edge. On bipartite cores, `B(C)`
+is 4-colourable and is already covered by Aparna Lakshmanan, Bujtás and Tuza (2012); on
+triangle-free cores with at most 6 vertices, the `t = 1` template case overlaps with Gupta's
+computer checks (Proposition 7.1). Beyond those overlapping cases, the uniform theorem also covers
+books over non-bipartite triangle-free cores of unbounded order, maximum degree and chromatic
+number — lying outside the bounded-degree, bounded maximum-average-degree and `k`-colourable
+classes listed under **Prior work**. For example `B(C₅ □ C₅)` has maximum degree `26`, chromatic
+number `5` (a core vertex is adjacent to both hubs, so the core cannot use their two colours) and
+average degree `202/27`, and it is non-planar and not chordal. As noted under **Prior work**,
+broader mathematical novelty beyond the checked sources is not claimed.
 
 **Author:** Nicolas Fernando Martini ([@rolottr](https://github.com/rolottr))
 
@@ -135,9 +145,13 @@ The only `set_option` in the proof files is `maxRecDepth 8000` for the two finit
   4-colourable). The combination giving the Book Lemma for *every* triangle-free core was noted
   in the review and is formalized here.
 * The notion of a 2-matching without odd cycles, the packing formula for the triangles meeting two
-  hubs, and a finite template inequality of the same shape as the Book Inequality are in Gupta's
-  preprint (§6, Propositions 7.1 and 8.1); the Book Inequality proves that inequality uniformly, for
-  every graph, and no text of this repository is taken from the preprint.
+  hubs, and a template inequality (Lemma 6.3, inequality (4)) checked by computer on small graphs
+  (Propositions 7.1 and 8.1) appear in Gupta's preprint (§6–§8). The Book Inequality
+  (`Book167.book_inequality`) proves the `t = 1, R = F` case of that template inequality
+  (`1 + f(G) ≤ 2 β(G)`, with the 2-matching packing taken over `E(G)` rather than restricted to a
+  proper subset `R`) uniformly for every finite simple graph `G` with an edge; it does not prove
+  Gupta's full template inequality for general `t` and `R`. No text of this repository is taken
+  from the preprint.
 * The upstream-shape theorem, the `K₄` sharpness example and the Lean 4 formalization
   (`BookCore.lean`, `BookInequality.lean`, `Book.lean`, `Sharp.lean`, `Challenge.lean`,
   `Solution.lean`) are new to this version. `K₄` as the example showing the constant `2` is
@@ -183,7 +197,7 @@ third-party preprints, and none of these repositories was checked by us):
   Tuza**, *A conjecture on triangles of graphs*, Graphs and Combinatorics **6** (1990), 373–380,
   [doi:10.1007/BF01787705](https://doi.org/10.1007/BF01787705). The problem page lists the problem
   under P. Erdős, *Problems and results in combinatorial analysis and graph theory*, Discrete Math.
-  (1988), 81–92.
+  **72** (1988), 81–92.
 * **P. E. Haxell**, *Packing and covering triangles in graphs*, Discrete Math. **195** (1999),
   251–254 (factor `66/23`); **L. Yi** ([arXiv:2608.23010](https://arxiv.org/abs/2608.23010),
   `63/22`); **Wang** ([arXiv:2609.13831](https://arxiv.org/abs/2609.13831), `165/59`): universal
@@ -198,9 +212,13 @@ third-party preprints, and none of these repositories was checked by us):
   Question 12.4 asks whether every `K₅`-free graph satisfies `τ ≤ 2 ν` and records that the core of an
   edge in a `K₅`-free graph is triangle-free. Its §6 defines the same 2-matchings without odd cycles,
   proves the packing formula for the triangles meeting two hubs (Lemma 6.2), and reduces the reducibility
-  of an edge of codegree 5 or 6 to a template inequality that it verifies by computer for the cores on
-  six and five vertices (Propositions 7.1 and 8.1); the Book Inequality is the uniform, proved form of
-  that inequality, and the books over cores with at most six vertices are covered by both.
+  of an edge of codegree 5 or 6 to a template inequality (`t + |R| + 2 q(R) ≤ 2 p(R)`, Lemma 6.3,
+  inequality (4)), verified by computer in Proposition 7.1 (6 vertices, `t = 1`, all graphs except
+  `K₆`) and Proposition 8.1 (5 vertices, `t = 3`, 32 labelled graphs in 5 isomorphism classes).
+  Here `Book167.book_inequality` proves the `t = 1, R = F` case (`1 + f(G) ≤ 2 β(G)`, with packing
+  taken over `E(G)` rather than restricted to `R`) uniformly over every finite simple graph with an
+  edge — it does not prove the full template inequality for general `t` and `R` — and overlaps with
+  Gupta's Proposition 7.1 checks on triangle-free cores with at most 6 vertices.
   **Kandasamy** ([arXiv:2610.15269](https://arxiv.org/abs/2610.15269), maximum degree at most 10).
 * **S. Aparna Lakshmanan, Csilla Bujtás and Zsolt Tuza**, *Small edge sets meeting all triangles of
   a graph*, Graphs and Combinatorics **28**(3) (2012), 381–392,
@@ -227,11 +245,10 @@ third-party preprints, and none of these repositories was checked by us):
   requests 6678 and 10444). The repository does not import it.
 
 No Lean 4 formalization of Tuza's inequality for books over arbitrary triangle-free cores was
-found on 24 December 2026 in erdosproblems.com, erdosproblems.ai, erdosproblemaday.com, the
-formal-conjectures issues and pull requests, the Palomar Registry, GitHub and arXiv (first pass at
-16:09 UTC, recheck of the same sources at 21:52 UTC: one new hit, a restatement of the conjecture
-without proof). This was not a full literature search, so novelty beyond these sources is not
-established.
+found on 24–25 December 2026 in erdosproblems.com, erdosproblems.ai, erdosproblemaday.com, the
+formal-conjectures issues and pull requests, the Palomar Registry, GitHub and arXiv (first pass
+24 December at 16:09 UTC, recheck at 21:52 UTC, and release-day recheck 25 December at 03:10 UTC).
+This was not a full literature search, so novelty beyond these sources is not established.
 
 ## How to verify
 
@@ -287,7 +304,16 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
   and of `formalization.yaml` (private internal names, bibliographic errors, missing credits,
   stale disclaimers); they are corrected, and the corrected text has not been reviewed again.
   Neither check covered the correctness of the third-party work cited under **Prior work**.
-- **Human review and publication:** pending. No human expert has reviewed the Lean source.
+- **Version 0.1.1 metadata-only update (25 December 2026, Gemini Neon (High), authorized by
+  Nicolas Fernando Martini):** updated `README.md`, `formalization.yaml`, `CITATION.cff` and
+  `.github/workflows/palomar-preflight.yml` to resolve the Palomar editorial review of version
+  0.1.0 (`review.reviewers` consistency, Gupta template `t = 1, R = F` scope, and qualified
+  opening scope wording). Every `.lean` file, `comparator.json`, `lakefile.toml`,
+  `lake-manifest.json`, `lean-toolchain`, `verify.sh` and `scripts/` remains byte-identical to
+  version 0.1.0.
+- **Human supervision and review status:** Nicolas Fernando Martini supervised the workflow and
+  authorized publication of versions 0.1.0 and 0.1.1. No separate human review (by the author or
+  an external expert) of the Lean source has been completed.
 
 ## Citation
 

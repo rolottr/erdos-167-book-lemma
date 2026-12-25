@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Books over Triangle-Free Cores Satisfy Tuza's Inequality: the Book Inequality and the Book Lemma in Lean 4"
 type: software
-version: "0.1.0"
-date-released: "2026-12-24"
+version: "0.1.1"
+date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-167-book-lemma"
 authors:
@@ -12,13 +12,17 @@ authors:
     alias: "rolottr"
 abstract: >-
   Lean 4 kernel-verified results for Erdős Problem #167 (Tuza's conjecture, tau <= 2 nu) on the
-  class of books B(C) over an arbitrary triangle-free core C: the Book Inequality
-  f(G) <= 2 beta(G) - 1 for every graph G with an edge (the proof is due to Gemini Neon's blind
+  uniform class of books B(C) over arbitrary finite triangle-free cores C with an edge: the Book
+  Inequality f(G) <= 2 beta(G) - 1 uniformly for every finite simple graph G with an edge (the
+  t = 1, R = F case of Gupta's Section 6 template inequality; proof due to Gemini Neon's blind
   review), the Book Lemma tau(B(C)) <= 2 nu(B(C)) for every triangle-free C with an edge, the
   same theorem in the shape of the upstream statement erdos_167 of
   google-deepmind/formal-conjectures at commit 92123779a5974d3bdd8e5b662b8e9f1fad8d816c, and the
-  sharpness example K4 (tau = 2, nu = 1). These books are K5-free, so this is an instance of the
-  K5-free case posed as Question 12.4 in Gupta's 2026 preprint. The full conjecture remains open.
+  sharpness example K4 (tau = 2, nu = 1). These books are K5-free, overlapping with Aparna
+  Lakshmanan, Bujtás and Tuza (2012) on bipartite cores and with Gupta's Proposition 7.1 checks
+  on cores of at most 6 vertices while also covering non-bipartite triangle-free cores of
+  arbitrary order, degree and chromatic number. Both the general K5-free case and the full
+  conjecture remain open.
 keywords:
   - Erdős problems
   - Erdős #167
