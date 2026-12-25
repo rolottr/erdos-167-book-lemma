@@ -1,0 +1,32 @@
+Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores (Lean 4)
+Copyright 2026 Nicolas Fernando Martini
+
+Original code and Lean 4 proofs in this repository are licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Third-party notice:
+
+Pinned.lean contains verbatim definitions (`IsTrianglePacking` and `CanBeMadeTriangleFree`,
+matching `SimpleGraph.IsTrianglePacking` and `SimpleGraph.CanBeMadeTriangleFree` of
+`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean`) and the verbatim proposition
+of `Erdos167.erdos_167` (`FormalConjectures/ErdosProblems/167.lean`), extracted from
+google-deepmind/formal-conjectures at commit 92123779a5974d3bdd8e5b662b8e9f1fad8d816c:
+
+  https://github.com/google-deepmind/formal-conjectures/blob/92123779a5974d3bdd8e5b662b8e9f1fad8d816c/FormalConjectures/ErdosProblems/167.lean
+  Original file SHA-256: d97b01624f6f3ac0d9e832044fad0c7a306717fb2f0776af910ca75a91d4c1f3
+  https://github.com/google-deepmind/formal-conjectures/blob/92123779a5974d3bdd8e5b662b8e9f1fad8d816c/FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean
+  Original file SHA-256: fb8ad946714cd35fc818cbec09acca93eb3592147c5857c284985f6220e9902c
+  Copyright 2026 The Formal Conjectures Authors (167.lean);
+  Copyright 2025 The Formal Conjectures Authors (Clique.lean).
+  Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+Modifications: imports narrowed to `Mathlib.Combinatorics.SimpleGraph.Clique` and
+`Mathlib.Combinatorics.SimpleGraph.DeleteEdges`; the statement of `erdos_167` bound as
+`def erdos_167 : Prop` under `namespace Erdos167` without `sorry`; the theorem attributes,
+the `3k` bound and the `K4` variant omitted. The bodies of the three declarations are
+preserved verbatim. `Challenge.lean` repeats them word for word, so that it depends on
+Mathlib only.
+
+Original problem attribution: Zs. Tuza, A conjecture on triangles of graphs,
+Graphs and Combinatorics 6 (1990) 373–380, as posed in Erdős Problem #167
+(https://www.erdosproblems.com/167).
