@@ -6,7 +6,8 @@ checks are `lake build`, `leanchecker` and the out-of-band axiom audit of script
 statement match between Challenge.lean and Solution.lean that a registry makes is `lake comparator`.
 Four negative controls at the end show that the comparison fails on a changed statement, a missing
 statement, a changed definition and a Solution that differs from the Challenge; three further ones do
-the same for the theorems and the definition added in version 0.2.0.
+the same for the theorems and the definition added in version 0.2.0, and four for version 0.3.0
+(the last one for an `omit ... in` prefix dropped before a compared theorem).
 """
 import re
 import sys
@@ -18,7 +19,9 @@ BACKING = {"book_inequality": "BookInequality.lean", "book_lemma": "Book.lean",
            "book_erdos_167": "Book.lean", "K4_sharp": "Sharp.lean",
            "strict_book_lemma": "StrictBook.lean", "book_equality_iff": "StrictBook.lean",
            "strict_book_erdos_167": "StrictBook.lean", "two_hub": "TwoHub.lean",
-           "two_hub_erdos_167": "TwoHub.lean"}
+           "two_hub_erdos_167": "TwoHub.lean", "three_hub": "ThreeHub.lean",
+           "three_hub_erdos_167": "ThreeHub.lean", "three_hub_k4": "ThreeHub.lean",
+           "K5_free_of_three_hubs": "ThreeHub.lean"}
 # definition -> source file
 DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pinned.lean",
                "erdos_167": "Pinned.lean",
@@ -27,7 +30,7 @@ DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pin
                "f": "BookCore.lean",
                "IsTriangle": "Book.lean", "EdgeIn": "Book.lean", "IsTriangleCover": "Book.lean",
                "tau": "Book.lean", "nu": "Book.lean", "bookAdj": "Book.lean", "book": "Book.lean",
-               "K4book": "Sharp.lean", "HubPair": "TwoHub.lean"}
+               "K4book": "Sharp.lean", "HubPair": "TwoHub.lean", "HubTriple": "ThreeHub.lean"}
 
 
 def norm(s):
@@ -56,23 +59,28 @@ def decl(text, name):
 
 
 def prefix_before(text, decl_pattern):
-    """The `open ... in` / `omit ... in` lines right before the declaration (a doc comment may sit between)."""
+    """The `open ... in` / `omit ... in` lines right before the declaration (a doc comment, on one or
+    several lines, may sit between)."""
     m = re.search(r"(?m)" + decl_pattern, text)
     assert m, decl_pattern
-    before = text[:m.start()].rstrip("\n").split("\n")
-    if before and before[-1].lstrip().startswith("/--"):
-        before = before[:-1]
+    lines = text[:m.start()].rstrip("\n").split("\n")
+    if lines and lines[-1].rstrip().endswith("-/"):
+        i = len(lines) - 1
+        while i >= 0 and not lines[i].lstrip().startswith("/--"):
+            i -= 1
+        if i >= 0:                     # a doc comment: drop it, with everything that follows its first line
+            lines = lines[:i]
     out = []
-    while before and re.match(r"^(open|omit)\b.*\bin$", before[-1].strip()):
-        out.insert(0, before[-1].strip())
-        before = before[:-1]
+    while lines and re.match(r"^(open|omit)\b.*\bin$", lines[-1].strip()):
+        out.insert(0, lines[-1].strip())
+        lines = lines[:-1]
     return out
 
 
 def check(challenge_text, solution_text, root=ROOT):
     challenge = strip_docs(challenge_text)
 
-    # 1. the pinned upstream proposition and the nineteen project definitions the statements reach:
+    # 1. the pinned upstream proposition and the twenty project definitions the statements reach:
     #    Challenge.lean == source file
     for name, source in DEFINITIONS.items():
         src = strip_docs((root / source).read_text(encoding="utf-8"))
@@ -124,6 +132,20 @@ def main():
         ("a changed statement added in 0.2.0 (two_hub_erdos_167: 2 * k -> 3 * k in Solution)", "solution",
          lambda t: t.replace("    G.CanBeMadeTriangleFree (2 * k) :=\n  two_hub_erdos_167_thm huv hp k hk",
                              "    G.CanBeMadeTriangleFree (3 * k) :=\n  two_hub_erdos_167_thm huv hp k hk", 1)),
+        ("a changed statement added in 0.3.0 (three_hub: HubTriple -> HubPair)", "challenge",
+         lambda t: t.replace("theorem three_hub {G : SimpleGraph V} {u v w : V} (hp : HubTriple G u v w) :\n"
+                             "    tau G ≤ 2 * nu G := by",
+                             "theorem three_hub {G : SimpleGraph V} {u v w : V} (hp : HubPair G v w) :\n"
+                             "    tau G ≤ 2 * nu G := by", 1)),
+        ("a changed definition added in 0.3.0 (HubTriple: or -> and in meets)", "challenge",
+         lambda t: t.replace("IsTriangle G t → u ∈ t ∨ v ∈ t ∨ w ∈ t",
+                             "IsTriangle G t → u ∈ t ∧ v ∈ t ∧ w ∈ t", 1)),
+        ("a changed statement added in 0.3.0 (K5_free_of_three_hubs: 5 -> 6 in Solution)", "solution",
+         lambda t: t.replace("    G.CliqueFree 5 :=\n  K5_free_of_three_hubs_thm hp",
+                             "    G.CliqueFree 6 :=\n  K5_free_of_three_hubs_thm hp", 1)),
+        ("a dropped `omit ... in` prefix before K5_free_of_three_hubs in Challenge.lean (version 0.3.0)", "challenge",
+         lambda t: t.replace("omit [Fintype V] in\n/-- The statement of `K5_free_of_three_hubs_thm`",
+                              "/-- The statement of `K5_free_of_three_hubs_thm`", 1)),
     ]
     for label, which, mutate in controls:
         c2 = mutate(challenge_text) if which == "challenge" else challenge_text

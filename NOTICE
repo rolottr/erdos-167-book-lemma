@@ -1,5 +1,6 @@
-Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two
-Vertices Meeting Every Triangle (Lean 4)
+Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two
+Vertices Meeting Every Triangle, and for Graphs with Three Such Vertices One of Which Forms No
+Diamond with Either of the Other Two (Lean 4)
 Copyright 2026 Nicolas Fernando Martini
 
 Original code and Lean 4 proofs in this repository are licensed under the

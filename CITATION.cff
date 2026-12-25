@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two Vertices Meeting Every Triangle in Lean 4"
+title: "Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two Vertices Meeting Every Triangle, and for Graphs with Three Such Vertices One of Which Forms No Diamond with Either of the Other Two in Lean 4"
 type: software
-version: "0.2.1"
+version: "0.3.0"
 date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-167-book-lemma"
@@ -13,16 +13,21 @@ authors:
     alias: "rolottr"
 abstract: >-
   Lean 4 kernel-verified results for Erdős Problem #167 (Tuza's conjecture, tau <= 2 nu) on the
-  class of books B(C) over an arbitrary triangle-free core C and on the class of graphs in which
-  two vertices meet every triangle: the Book Inequality f(G) <= 2 beta(G) - 1 for every graph G
-  with an edge (the proof is due to Gemini Neon's blind review), the Book Lemma
-  tau(B(C)) <= 2 nu(B(C)) for every triangle-free C with an edge and its upstream shape, the K4
-  sharpness example (tau = 2, nu = 1), the Strict Book Lemma tau(B(C)) <= 2 nu(B(C)) - 1 for
-  every C with more than two vertices, the equality case tau = 2 nu exactly for the book over a
-  core with two vertices, and the Two-Hub Theorem tau(G) <= 2 nu(G) for every graph G with two
-  vertices meeting every triangle (the non-adjacent case of which is due to a preprint of
-  Jandhyala and, when all spokes are present, to Puleo). These graphs are K5-free, so these are instances of the K5-free case
-  posed as Question 12.4 in Gupta's 2026 preprint. The full conjecture remains open.
+  class of books B(C) over an arbitrary triangle-free core C, on the class of graphs in which
+  two vertices meet every triangle, and on the class of graphs in which three vertices u, v, w
+  meet every triangle and no edge with both ends adjacent to u and different from v and w has
+  both ends adjacent to v, or both to w (one of them forming no diamond with either of the other
+  two): the Book Inequality f(G) <= 2 beta(G) - 1 for every graph G with an edge (the proof is due
+  to Gemini Neon's blind review), the Book Lemma tau(B(C)) <= 2 nu(B(C)) for every triangle-free
+  C with an edge and its upstream shape, the K4 sharpness example (tau = 2, nu = 1), the Strict
+  Book Lemma tau(B(C)) <= 2 nu(B(C)) - 1 for every C with more than two vertices, the equality
+  case tau = 2 nu exactly for the book over a core with two vertices, the Two-Hub Theorem
+  tau(G) <= 2 nu(G) for every graph G with two vertices meeting every triangle (the non-adjacent
+  case of which is due to a preprint of Jandhyala and, when all spokes are present, to Puleo), and
+  the Three-Hub Theorem tau(G) <= 2 nu(G) for every graph G with three vertices as above, with
+  its upstream shape, its form in terms of 4-cliques and the K5-freeness of its class. These
+  graphs are K5-free, so these are instances of the K5-free case posed as Question 12.4 in
+  Gupta's 2026 preprint. The full conjecture remains open.
 keywords:
   - Erdős problems
   - Erdős #167

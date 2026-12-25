@@ -18,24 +18,24 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== elaborating Challenge.lean (exactly 9 deliberate sorry warnings, nothing else)"
+echo "== elaborating Challenge.lean (exactly 13 deliberate sorry warnings, nothing else)"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 cat "$tmp/challenge.log"
 [ "$rc" -eq 0 ] || { echo "FAIL: Challenge.lean did not elaborate (exit $rc)"; exit 1; }
 n_sorry="$(grep -cE "declaration uses .sorry." "$tmp/challenge.log" || true)"
-[ "$n_sorry" -eq 9 ] || { echo "FAIL: expected 9 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
+[ "$n_sorry" -eq 13 ] || { echo "FAIL: expected 13 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
 if grep -E "error|warning" "$tmp/challenge.log" | grep -Ev "declaration uses .sorry." | grep -q .; then
   echo "FAIL: unexpected diagnostics in Challenge.lean"
   exit 1
 fi
-echo "PASS: Challenge.lean elaborates with exactly the 9 statement holes"
+echo "PASS: Challenge.lean elaborates with exactly the 13 statement holes"
 
 echo "== building the proof modules and Solution (single-threaded)"
-LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Pinned BookCore BookInequality Book Sharp TwoHub StrictBook
+LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Pinned BookCore BookInequality Book Sharp TwoHub ThreeHub StrictBook
 LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Solution
 
-echo "== running Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of the 9 public and 9 backing theorems)"
+echo "== running Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of the 13 public and 13 backing theorems)"
 python3 -B scripts/lean_gate.py \
   --root "$PWD" \
   --module Pinned \
@@ -44,6 +44,7 @@ python3 -B scripts/lean_gate.py \
   --module Book \
   --module Sharp \
   --module TwoHub \
+  --module ThreeHub \
   --module StrictBook \
   --module Solution \
   --theorem Book167.book_inequality \
@@ -63,6 +64,14 @@ python3 -B scripts/lean_gate.py \
   --theorem Book167.book_equality_iff_thm \
   --theorem Book167.strict_book_erdos_167_thm \
   --theorem Book167.two_hub_thm \
-  --theorem Book167.two_hub_erdos_167_thm
+  --theorem Book167.two_hub_erdos_167_thm \
+  --theorem Book167.three_hub \
+  --theorem Book167.three_hub_erdos_167 \
+  --theorem Book167.three_hub_k4 \
+  --theorem Book167.K5_free_of_three_hubs \
+  --theorem Book167.three_hub_thm \
+  --theorem Book167.three_hub_erdos_167_thm \
+  --theorem Book167.three_hub_k4_thm \
+  --theorem Book167.K5_free_of_three_hubs_thm
 
 echo "RESULT: PASS"

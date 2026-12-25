@@ -27,12 +27,21 @@ Let `M` be a maximum 2-matching of `C` without odd cycles (`beta C = |M|`).
     `u`-spokes at every core vertex already meet every triangle containing both hubs; size `2 * |M| - 1`).
   * `|V₁| ≥ 4`: the hub edge, both spokes at every vertex of `V₂`, and the edges inside `V₁`, which form
     a matching (the argument of the Book Inequality).
-  * `|V₁| = 2`, say `V₁ = {a, b}`: if `ab` is not an edge, the hub edge and both spokes at `V₂`.  If
-    `ab` is an edge and `a` lies on `ap` with `p ∉ {a, b}`, drop the two spokes at `p` and add `ab`,
-    `ap` (`bp` is not an edge: `C` is triangle-free).  If `a` and `b` are joined by the edge of `M`
-    itself: either one of them has a neighbour `w` of `M`-degree two, and swapping `ww₁` for `aw` gives
-    a maximum 2-matching `M'` with `V₁(M') = {w₁, b}` to which the second case applies, or `a` and `b`
-    are adjacent only to each other, and the Book Inequality for `C - ab` gives a cover.
+  * `|V₁| = 2`, say `V₁ = {a, b}` (`cover_two_endpoints`).  If `ab` is not an edge of `C`, the hub
+    edge and both spokes at `V₂` (`cover_a`).  If `ab` is an edge and `a` lies on an edge `ap` of
+    `M` with `p ∉ {a, b}`, take the hub edge, both spokes at `V₂ ∖ {p}`, and the edges `ab`, `ap`
+    (`bp` is not an edge: `C` is triangle-free; `cover_b`).  If the edge of `M` at `a` is `ab`
+    itself: if `a` has a neighbour `w` of `M`-degree two, swap the edge of `M` at `w` for `aw`; this
+    gives a maximum 2-matching `M'` whose vertices of `M'`-degree one are `w₁` (the other end of the
+    swapped edge) and `b`, and the cover is that of `cover_a` or of `cover_b` according to whether
+    `w₁` and `b` are adjacent in `C` (`even2_swap'`, `swap_case`); if only `b` has such a neighbour,
+    swap at it for `bw` instead, with the roles of `a` and `b` exchanged.  If neither `a` nor `b` has
+    a neighbour of `M`-degree two, they are adjacent only to each other: a third vertex of `C` lies
+    on an edge of `M` that is not `ab`, so `C` without the edge `ab` has an edge, the Book Inequality
+    applies to it, and its largest 2-matching without odd cycles has at most `|M| - 1` edges, since
+    no edge of it meets `a` or `b`, so that `ab` can be added to any such 2-matching; the cover
+    consists of the hub edge, both spokes at the vertices of a minimum 2-cover of `C - ab`, and its
+    edges together with `ab`, at most `2 * |M| - 1` edges in all.
 -/
 
 @[expose] public section

@@ -17,14 +17,23 @@ triangles `T_x = uvx` with `x ∈ A ∩ B` (present only when `uv` is an edge of
 size `|Ra| + |Rb|` of any pair.  Fix a pair of maximum size.
 
 * The spokes at the vertices of `Ra` (at `u`) and of `Rb` (at `v`) meet every triangle whose edge
-  lies in `H_A ∪ H_B` and touches the pair; a triangle on an edge that avoids `Ra` lies in `Rb`,
-  because otherwise the edge could be added to `Ra`.
-* The exceptions are the edges of the pair that lie in both `H_A` and `H_B` and whose vertices
-  lie on no edge of the other matching (`F'`).  For such an edge both of its triangles are met by
-  the edge itself, and the spokes at its vertices can be dropped: every other triangle at one of
-  its vertices is met by a spoke at its other vertex, because the exchange that would otherwise
-  replace the edge by that triangle's edge and move it to the other matching makes the pair
-  larger (`pair_exchange`).
+  lies in `H_A ∪ H_B` and touches the pair.  A triangle `{u} ∪ e` on an edge `e` of `H_A` that
+  avoids `Ra` has its edge in `Rb` (`no_add_a`: otherwise `e` could be added to `Ra`), and then `e`
+  lies on the front `F'` defined below and meets the triangle itself; likewise with `u` and `v`
+  exchanged (`side_meets`, `no_add_b`).
+* The *front* `F'` (`pairFront`) consists of the edges of the pair that lie in both `H_A` and `H_B`
+  and whose vertices lie on no edge of the other matching.  For such an edge both of its triangles
+  are met by the edge itself, and the spokes at its vertices are dropped: every other triangle
+  `{u} ∪ xy` at one of its vertices `x` is met by the spoke at the other vertex `y` of the triangle.
+  This is so because the pair admits no exchange (`pair_exchange`): if an edge `e₀` of `Ra` lies
+  also on the `v`-side and its vertices lie on no edge of `Rb`, then there is no edge `f` of the
+  `u`-side, outside `Rb` and different from `e₀`, whose vertices on `Ra` all lie on `e₀`; for then
+  the original edge would move to the opposite matching (`Rb + e₀`) while its replacement `f`
+  stays on the original side (`Ra - e₀ + f`), outside the opposite matching and meeting no other
+  edge of the original matching, and the two would form a pair with one more edge than the maximum.
+  So for such a triangle the edge `xy` is `e₀` itself, or `y` lies on `Ra` off the front and its
+  spoke is kept (`front_helper`); the no-addition lemma `no_add_b` is what rules out a second
+  front endpoint.
 * A triangle `uvx` through a common neighbour `x ∈ A ∩ B` exists only when `uv` is an edge of `G`.
   Any such triangle is already met by a spoke unless `x` lies off both matchings `Ra` and `Rb` or
   on `F'`; in either case the cover includes the hub edge `uv`.  Increasing the packing size from

@@ -3,22 +3,24 @@ module
 public import Book
 public import Sharp
 public import TwoHub
+public import ThreeHub
 public import StrictBook
 
 /-!
-# Solution: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores and for graphs
-with two vertices meeting every triangle
+# Solution: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores, for graphs with
+two vertices meeting every triangle, and for three such vertices
 
-Proves the nine theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the thirteen theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: `book_inequality_thm` (`BookInequality.lean`), `book_lemma_thm` and
 `book_erdos_167_thm` (`Book.lean`), `K4_sharp_thm` (`Sharp.lean`), `strict_book_lemma_thm`,
-`book_equality_iff_thm` and `strict_book_erdos_167_thm` (`StrictBook.lean`), and `two_hub_thm` and
-`two_hub_erdos_167_thm` (`TwoHub.lean`), over the definitions of `Pinned.lean`, `BookCore.lean`,
-`Book.lean`, `Sharp.lean` and `TwoHub.lean`. The statements are the same as in `Challenge.lean`,
-and the definitions they mention are those of the files whose text `Challenge.lean` copies. There
-is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the nine
-theorems depend only on `propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py`
-checks this out of band).
+`book_equality_iff_thm` and `strict_book_erdos_167_thm` (`StrictBook.lean`), `two_hub_thm` and
+`two_hub_erdos_167_thm` (`TwoHub.lean`), and `three_hub_thm`, `three_hub_erdos_167_thm`,
+`three_hub_k4_thm` and `K5_free_of_three_hubs_thm` (`ThreeHub.lean`), over the definitions of
+`Pinned.lean`, `BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean` and `ThreeHub.lean`. The
+statements are the same as in `Challenge.lean`, and the definitions they mention are those of the
+files whose text `Challenge.lean` copies. There is no `sorry`, `admit` or `native_decide` in this
+file or in anything it imports, and the thirteen theorems depend only on `propext`,
+`Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks this out of band).
 -/
 
 @[expose] public section
@@ -80,6 +82,33 @@ theorem two_hub_erdos_167 {G : SimpleGraph V} {u v : V} (huv : u ≠ v) (hp : Hu
     (k : ℕ) (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) :
     G.CanBeMadeTriangleFree (2 * k) :=
   two_hub_erdos_167_thm huv hp k hk
+
+/-- Proved from `three_hub_thm` (`ThreeHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem three_hub {G : SimpleGraph V} {u v w : V} (hp : HubTriple G u v w) :
+    tau G ≤ 2 * nu G :=
+  three_hub_thm hp
+
+/-- Proved from `three_hub_erdos_167_thm` (`ThreeHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem three_hub_erdos_167 {G : SimpleGraph V} {u v w : V} (hp : HubTriple G u v w)
+    (k : ℕ) (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) :
+    G.CanBeMadeTriangleFree (2 * k) :=
+  three_hub_erdos_167_thm hp k hk
+
+/-- Proved from `three_hub_k4_thm` (`ThreeHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem three_hub_k4 {G : SimpleGraph V} {u v w : V} (huv : G.Adj u v) (huw : G.Adj u w)
+    (hvw : v ≠ w) (hmeets : ∀ t, IsTriangle G t → u ∈ t ∨ v ∈ t ∨ w ∈ t)
+    (hv : ∀ K : Finset V, G.IsNClique 4 K → u ∈ K → v ∈ K → w ∈ K)
+    (hw : ∀ K : Finset V, G.IsNClique 4 K → u ∈ K → w ∈ K → v ∈ K) :
+    tau G ≤ 2 * nu G :=
+  three_hub_k4_thm huv huw hvw hmeets hv hw
+
+omit [Fintype V] in
+/-- Proved from `K5_free_of_three_hubs_thm` (`ThreeHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem K5_free_of_three_hubs {G : SimpleGraph V} {u v w : V} (hp : HubTriple G u v w) :
+    G.CliqueFree 5 :=
+  K5_free_of_three_hubs_thm hp
 
 end Book167
 
