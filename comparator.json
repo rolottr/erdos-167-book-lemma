@@ -5,7 +5,12 @@
     "Book167.book_inequality",
     "Book167.book_lemma",
     "Book167.book_erdos_167",
-    "Book167.K4_sharp"
+    "Book167.K4_sharp",
+    "Book167.strict_book_lemma",
+    "Book167.book_equality_iff",
+    "Book167.strict_book_erdos_167",
+    "Book167.two_hub",
+    "Book167.two_hub_erdos_167"
   ],
   "permitted_axioms": [
     "propext",

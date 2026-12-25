@@ -1,6 +1,6 @@
 name = "erdos_formal"
-version = "0.1.0"
-defaultTargets = ["Pinned", "BookCore", "BookInequality", "Book", "Sharp", "Challenge", "Solution"]
+version = "0.2.0"
+defaultTargets = ["Pinned", "BookCore", "BookInequality", "Book", "Sharp", "TwoHub", "StrictBook", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -27,3 +27,9 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "TwoHub"
+
+[[lean_lib]]
+name = "StrictBook"

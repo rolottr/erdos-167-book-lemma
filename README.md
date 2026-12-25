@@ -1,30 +1,33 @@
-# Books over Triangle-Free Cores Satisfy Tuza's Inequality: the Book Inequality and the Book Lemma in Lean 4
+# Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two Vertices Meeting Every Triangle in Lean 4
 
-**Version 0.1.1** (Lean and Mathlib `v4.37.0`, Lean's module system; four theorems are stated in
-`Challenge.lean` and declared in `Solution.lean` for registry comparison; version 0.1.1 is a
-metadata- and documentation-only update over version 0.1.0, leaving all Lean files,
-`comparator.json`, build files and scripts byte-identical).
+**Version 0.2.0** (Lean and Mathlib `v4.37.0`, Lean's module system; nine theorems are stated in
+`Challenge.lean` and declared in `Solution.lean` for registry comparison).
 
-Done: the four theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
-audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). On 24
-December 2026 an independent proof-blind statement check of the Lean statements against the
-upstream file returned `MATCH / NON-VACUOUS (4/4)`, and an independent cross-family blind review
-of the Lean proofs found no mathematical or kernel objection; its objections to the citations and
-metadata of this file and of `formalization.yaml` were corrected in version 0.1.0, and version
-0.1.1 clarifies the human-review status, Gupta template scope and opening scope wording following
-registry editorial feedback (see **AI involvement**). The mathematical proof of the Book
-Inequality comes from an earlier blind review. Author supervision: Nicolas Fernando Martini
-supervised the workflow and authorized publication. Not done: separate human review (by the author
-or an external expert) of the Lean source.
+Done: the nine theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
+audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). A model
+family other than the one that wrote the Lean code (Gemini Neon (High)) has checked both versions.
+For the four theorems of version 0.1.0, a proof-blind statement check of the Lean statements
+against the upstream file returned `MATCH / NON-VACUOUS (4/4)` on 24 December 2026, and a
+cross-family blind review of the Lean proofs found no mathematical or kernel objection. For all
+nine theorems of version 0.2.0, a proof-blind statement check returned `MATCH / NON-VACUOUS (9/9)`
+on 25 December 2026, and a cross-family blind adversarial review of the Lean proofs, the Gate-0
+packet and the kernel and comparator evidence found no mathematical or kernel objection. The
+objections of these reviews concerned the citations and metadata of this file and of
+`formalization.yaml`; they are corrected, and the corrected text has not been reviewed again (see
+**AI involvement**). The mathematical proof of the Book Inequality comes from the first blind
+review. Not done: review by a human expert of any part.
 
 Erdős Problem #167 is [Tuza's conjecture](https://www.erdosproblems.com/167): every graph `G`
 satisfies `τ(G) ≤ 2 ν(G)`, where `ν(G)` is the maximum number of pairwise edge-disjoint triangles
 and `τ(G)` the minimum size of a set of edges meeting every triangle. The conjecture is **open**
 and is **not** claimed here, nor is its `K₅`-free case (Question 12.4 of Gupta's 2026 preprint).
 
-This repository proves in Lean 4 one uniform class of instances. A *book* `B(C)` over a graph `C`
-with at least one edge consists of two adjacent hubs `u`, `v`, all the spokes from `u` and `v` to
-the vertices of `C`, and the edges of `C`:
+This repository proves in Lean 4 Tuza's inequality for two nested classes of instances: the books
+over triangle-free cores, and the graphs in which two vertices meet every triangle, a class that
+contains them. A *book* `B(C)` over a graph `C` with at least one edge consists of two adjacent
+hubs `u`, `v`, all the spokes from `u` and `v` to the vertices of `C`, and the edges of `C`.
+Version 0.2.0 adds the strict form of the Book Lemma, its equality case, and a theorem for every
+graph in which two vertices meet every triangle:
 
 | Theorem | Statement |
 |---|---|
@@ -32,19 +35,37 @@ the vertices of `C`, and the edges of `C`:
 | `Book167.book_lemma` | **Book Lemma.** For every triangle-free `C` with an edge, `tau (book C) ≤ 2 * nu (book C)` |
 | `Book167.book_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of `book C` has at most `k` members, `book C` can be made triangle-free by deleting at most `2 * k` edges |
 | `Book167.K4_sharp` | **Sharpness.** The book over a single edge is `K₄`, with `tau = 2` and `nu = 1`, so the constant `2` cannot be improved |
+| `Book167.strict_book_lemma` | **Strict Book Lemma.** For every triangle-free `C` with an edge and more than two vertices, `tau (book C) ≤ 2 * nu (book C) - 1` |
+| `Book167.book_equality_iff` | **Equality.** For every triangle-free `C` with an edge, `tau (book C) = 2 * nu (book C)` if and only if `C` has exactly two vertices |
+| `Book167.strict_book_erdos_167` | the Strict Book Lemma in the shape of the upstream statement: if every triangle packing of `book C` has at most `k` members, `book C` can be made triangle-free by deleting at most `2 * k - 1` edges |
+| `Book167.two_hub` | **Two-Hub Theorem.** For every graph `G` with two distinct vertices `u`, `v` that meet every triangle, `tau G ≤ 2 * nu G` |
+| `Book167.two_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
 
 The book `B(C)` over a non-empty triangle-free core is `K₅`-free (its largest clique is `{u, v}`
-plus an edge of `C`), so the Book Lemma establishes Tuza's inequality uniformly for this family of
-`K₅`-free graphs over arbitrary finite triangle-free cores with an edge. On bipartite cores, `B(C)`
-is 4-colourable and is already covered by Aparna Lakshmanan, Bujtás and Tuza (2012); on
-triangle-free cores with at most 6 vertices, the `t = 1` template case overlaps with Gupta's
-computer checks (Proposition 7.1). Beyond those overlapping cases, the uniform theorem also covers
-books over non-bipartite triangle-free cores of unbounded order, maximum degree and chromatic
-number — lying outside the bounded-degree, bounded maximum-average-degree and `k`-colourable
-classes listed under **Prior work**. For example `B(C₅ □ C₅)` has maximum degree `26`, chromatic
-number `5` (a core vertex is adjacent to both hubs, so the core cannot use their two colours) and
-average degree `202/27`, and it is non-planar and not chordal. As noted under **Prior work**,
-broader mathematical novelty beyond the checked sources is not claimed.
+plus an edge of `C`), so the Book Lemma gives instances of the `K₅`-free case. These instances are
+not all new, and the overlaps are stated here first. Books over triangle-free cores with at most
+six vertices are covered by the `t = 1` template inequality that Proposition 7.1 of Gupta's
+preprint verifies by computer (for every graph on six vertices other than `K₆`). Books over
+bipartite cores are 4-colourable, so they are covered by the theorem of Aparna Lakshmanan, Bujtás
+and Tuza (2012). For two *non-adjacent* vertices meeting every triangle, the Two-Hub Theorem is a
+case of Theorem 1.9 of Puleo (2017) and of Corollary 1.2 of the preprint of Jandhyala. Beyond
+these overlaps the results drop the size, colouring and adjacency restrictions: the Book Lemma
+covers books over an *arbitrary* triangle-free core, including cores with unbounded maximum degree
+and chromatic number, which lie outside the classes settled by the bounded-degree, bounded
+maximum-average-degree and `k`-colourable results listed under **Prior work**. For example
+`B(C₅ □ C₅)` has maximum degree `26`, chromatic number `5` (a core vertex is adjacent to both hubs,
+so the core cannot use their two colours) and average degree `202/27`, and it is non-planar and
+not chordal. Whether the results are new beyond these overlaps is not established: the search of
+24 and 25 December 2026 was not a full literature search (**Prior work**).
+
+The Two-Hub Theorem generalizes the Book Lemma in two directions. If the two vertices `u`, `v` are
+adjacent, `G − {u, v}` is triangle-free and `G` is a subgraph of the book over it: a book in which
+spokes may be missing. The Book Lemma does not cover these graphs (removing spokes can lower `ν`
+without lowering `τ`). If `u` and `v` are not adjacent, `{u, v}` is an *independent* set meeting
+every triangle: a case of Corollary 1.2 of Jandhyala's preprint, and, when all spokes are present,
+of Puleo's theorem for joins of an independent set with a triangle-free graph (see
+**Provenance**). The Lean proof does not distinguish the two cases. Every graph with two vertices
+meeting every triangle is `K₅`-free, so these are further instances of the `K₅`-free case.
 
 **Author:** Nicolas Fernando Martini ([@rolottr](https://github.com/rolottr))
 
@@ -70,7 +91,7 @@ theorem erdos_167 : ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph 
 `fb8ad946714cd35fc818cbec09acca93eb3592147c5857c284985f6220e9902c`). `erdos_167` is a
 definition here, not a theorem: it is open and nothing in this repository proves it.
 
-The project definitions (`BookCore.lean`, `Book.lean`) are:
+The project definitions (`BookCore.lean`, `Book.lean`, `TwoHub.lean`) are:
 
 * `Is2Matching G M`: `M` is a set of edges of `G` in which every vertex has degree at most `2`.
 * `Even2Matching G M`: a 2-matching whose edge set is the disjoint union of two matchings. A
@@ -83,24 +104,37 @@ The project definitions (`BookCore.lean`, `Book.lean`) are:
 * `IsTriangleCover G X`: the edge set `X` meets every triangle of `G`; `tau G` is its minimum size.
 * `nu G`: the maximum size of a packing in the sense of the upstream `IsTrianglePacking`.
 * `book C`: the book over `C`, on the vertex type `V ⊕ Bool`.
+* `HubPair G u v`: every triangle of `G` contains `u` or `v`.
 
 Conventions. All numbers are natural numbers and `-` is truncated subtraction, so `2 * beta G - 1`
-is the ordinary difference because a graph with an edge has `beta G ≥ 1`. For an edgeless graph
-`f`, `beta`, `tau` and `nu` are `0`; for a triangle-free graph `tau` and `nu` are `0` (the empty
-set is a triangle cover and the empty family a triangle packing). The minimum in `tau` and the
-maximum in `nu` are attained (`Sharp.lean` proves this for `nu`); isolated vertices of a core are
-adjacent to the two hubs and to nothing else.
+is the ordinary difference because a graph with an edge has `beta G ≥ 1`, and `2 * k - 1` is the
+ordinary difference in `strict_book_erdos_167` because a book over a core with an edge has a
+triangle and hence `k ≥ 1`. For an edgeless graph `f`, `beta`, `tau` and `nu` are `0`; for a
+triangle-free graph `tau` and `nu` are `0` (the empty set is a triangle cover and the empty family a
+triangle packing). The minimum in `tau` and the maximum in `nu` are attained (`Sharp.lean` proves
+this for `nu`; `StrictBook.lean` for `tau`); isolated vertices of a core are adjacent to the two
+hubs and to nothing else. The theorems of version 0.2.0 are stated with the cardinality of the
+vertex type of the core: `strict_book_lemma` and `strict_book_erdos_167` assume `Fintype.card V ≠ 2`
+and `book_equality_iff` characterizes equality by `Fintype.card V = 2`. A core consisting of a
+single edge and isolated vertices satisfies the strict inequality (`tau = 2`, `nu = 2` for at least
+one isolated vertex), so "more than two vertices" is weaker than "at least two edges" and is the
+right hypothesis. A graph with a hub pair can have any number of isolated vertices; `two_hub`
+needs no hypothesis on edges, and in particular it is not assumed that the hub edge or any spoke
+exists. `K4book` is the book over the complete graph on `Fin 2`.
 
 ## What is Lean 4 kernel-verified
 
-All 7 local modules (`Pinned`, `BookCore`, `BookInequality`, `Book`, `Sharp`, `Challenge`,
-`Solution`) compile under Lean `v4.37.0` / Mathlib `v4.37.0` with zero warnings other than the
-four `declaration uses 'sorry'` warnings of `Challenge.lean`. The six proof modules pass
-`leanchecker` kernel replay, and the four public theorems and their four backing theorems
-`book_inequality_thm`, `book_lemma_thm`, `book_erdos_167_thm`, `K4_sharp_thm` depend only on
-`propext`, `Classical.choice` and `Quot.sound` (out-of-band audit, `scripts/lean_gate.py`). There
-is no `sorry`, `admit`, `native_decide` or `axiom` in `Solution.lean` or in anything it imports.
-The only `set_option` in the proof files is `maxRecDepth 8000` for the two finite checks on `K₄`.
+All 9 local modules (`Pinned`, `BookCore`, `BookInequality`, `Book`, `Sharp`, `TwoHub`, `StrictBook`,
+`Challenge`, `Solution`) compile under Lean `v4.37.0` / Mathlib `v4.37.0` with zero warnings other
+than the nine `declaration uses 'sorry'` warnings of `Challenge.lean`. The seven proof modules
+and `Solution` (eight modules in all) pass `leanchecker` kernel replay, and the nine public
+theorems and their nine backing theorems
+`book_inequality_thm`, `book_lemma_thm`, `book_erdos_167_thm`, `K4_sharp_thm`, `strict_book_lemma_thm`,
+`book_equality_iff_thm`, `strict_book_erdos_167_thm`, `two_hub_thm`, `two_hub_erdos_167_thm` depend
+only on `propext`, `Classical.choice` and `Quot.sound` (out-of-band audit, `scripts/lean_gate.py`).
+There is no `sorry`, `admit`, `native_decide` or `axiom` in `Solution.lean` or in anything it
+imports. The only `set_option` in the proof files is `maxRecDepth 8000` for the two finite checks on
+`K₄`.
 
 ### Proof overview
 
@@ -131,6 +165,48 @@ The only `set_option` in the proof files is `maxRecDepth 8000` for the two finit
 * **Sharpness (`Sharp.lean`).** On `Fin 2 ⊕ Bool` the adjacency of `book ⊤` has a computable
   `DecidableRel` instance, and `decide` checks in the kernel that no single edge meets all four
   triangles, that the hub edge and the core edge do, and that two triangles share two vertices.
+* **Two-Hub Theorem (`TwoHub.lean`, `two_hub_thm`).** Let `u`, `v` meet every triangle, `A = N(u) ∖ {v}`,
+  `B = N(v) ∖ {u}`. The triangles are `uvx` with `x ∈ A ∩ B`, `{u} ∪ e` with `e` an edge inside `A`,
+  and `{v} ∪ e` with `e` an edge inside `B`. A *pair* is a matching `Ra` inside `A` together with a
+  matching `Rb` inside `B` sharing no edge with `Ra`; its triangles `{u} ∪ e`, `{v} ∪ e` are
+  pairwise edge-disjoint, so `nu G` is at least the size of any pair (`pairNum`, `pair_spec`,
+  `isTrianglePacking_hubPacking`). A pair of maximum size admits neither an added edge
+  (`no_add_a`, `no_add_b`) nor an exchange (`pair_exchange`). Its *front* `F'` is the set of its
+  edges that lie inside both `A` and `B` and whose vertices lie on no edge of the other matching.
+  The cover `hubCover` consists of the spokes at the vertices of the pair off the front, the edges
+  of the front, and the hub edge if it exists and the front is nonempty or a common neighbour of
+  `u`, `v` lies off the pair. It has at most `2 * |M| - |F'| + t'` edges (`hubCover_card_le`) and
+  meets every triangle (`hubCover_meets`, through `side_meets`, `t_meets` and `front_helper`);
+  the packing has `|M| + t` members, where `t = 1` if a triangle `uvx` with `x` off the pair exists
+  (`isTrianglePacking_insert_T`). The count `t' ≤ |F'| + 2 * t` gives `tau G ≤ 2 * nu G`. The proof
+  uses neither that `u`, `v` are adjacent nor that any spoke exists. The hubs of a book meet every
+  triangle (`book_hubPair`), so the Book Lemma follows a second time (`book_lemma_of_two_hub`).
+* **Strict Book Lemma (`StrictBook.lean`, `strict_book_lemma_thm`).** A *general cover* of `book C`
+  consists of the hub edge, spokes at some set of core vertices (at both hubs) and some core edges
+  (`genCover`, `genCover_meets`, `genCover_card`). Let `M` be a maximum 2-matching of `C` without
+  odd cycles and `V₁`, `V₂` its vertices of `M`-degree one and two (`strict_book_cover_le`).
+  * If a vertex `z` of `C` lies on no edge of `M`, the triangle `uvz` extends the packing of the
+    book by one (`card_le_of_uncovered`, `nu_book_ge_of_uncovered`), while the Book Lemma chain
+    bounds the cover by `2 * |M| ≤ 2 * nu - 2`.
+  * Otherwise (`strict_cover_no_isolated`). If `|V₁| ≥ 4`: the hub edge, both spokes at every
+    vertex of `V₂`, and the core edges with both ends in `V₁`, which form a matching with
+    `2 * |F| ≤ |V₁|` (`cover_and_matching`; the argument of the Book Inequality). If `|V₁| = 0`: all
+    `u`-spokes, all `v`-spokes but at the ends of one edge `xy` of `M`, and `xy`. If `|V₁| = 2`, say
+    `V₁ = {a, b}` (`cover_two_endpoints`): without the edge `ab`, the hub edge and both spokes at
+    `V₂` (`cover_a`); with `ab` and `a` on an edge `ap` of `M`, `p` of `M`-degree two, the hub edge,
+    both spokes at `V₂ ∖ {p}`, and the edges `ab`, `ap`, since `bp` is not an edge of the
+    triangle-free core (`cover_b`); if the edge of `M` at `a` is `ab` itself and `a` has a neighbour
+    `w` of `M`-degree two, swap an edge at `w` for `aw`, which keeps `M` maximum (`even2_swap'`,
+    `swap_case`) and returns to one of the two previous cases; and if `a` and `b` are adjacent only
+    to each other, apply the Book Inequality to `C` without the edge `ab` and add that edge.
+  Every cover has at most `2 * |M| - 1` edges (`strict_book_lemma_thm`, `strict_book_erdos_167_thm`).
+* **Equality (`StrictBook.lean`, `book_equality_iff_thm`).** If `C` has more than two vertices the
+  strict lemma applies and `nu (book C) ≥ 1` (`nu_book_pos`). If `C` has two vertices and an edge it
+  is complete (`complete_of_card_two`), and so is its book: two triangles of a complete graph on
+  four vertices share two vertices (`inter_card_two_of_complete`), so `nu = 1`
+  (`nu_le_one_of_complete_four`), and no set of at most one edge meets all triangles
+  (`two_le_card_of_cover_complete_four`), so `tau ≥ 2` (`two_le_tau_of_complete_four`, with the
+  minimum in `tau` attained, `tau_spec`); `tau = 2` by the Book Lemma.
 
 ## Provenance
 
@@ -144,51 +220,74 @@ The only `set_option` in the proof files is `maxRecDepth 8000` for the two finit
   Aparna Lakshmanan, Bujtás and Tuza for 4-colourable graphs (a book over a bipartite core is
   4-colourable). The combination giving the Book Lemma for *every* triangle-free core was noted
   in the review and is formalized here.
+* The **Strict Book Lemma** was written as a proof sketch in the second-round note of
+  24 December 2026 (GLM 5.4) and formalized in the third round; its equality case and the
+  **Two-Hub Theorem** are from the third round (GLM 5.4), which also wrote the Lean proofs of
+  `TwoHub.lean` and `StrictBook.lean`.
+* For a hub pair `u`, `v` that is **not adjacent**, `{u, v}` is an independent set of two vertices
+  meeting every triangle. That case of `two_hub` is due to earlier work. Tuza's inequality for every
+  graph with an independent set of at most four vertices meeting every triangle is Corollary 1.2 of
+  **Vamshi Jandhyala**, *Tuza's conjecture for graphs with an independent set meeting every
+  triangle*, Hexagon preprint `hexagon:2612.03499v1` (17 December 2026), which also gives a Lean 4
+  formalisation of its Theorem 1.1 and Corollary 1.2; when all spokes from `u` and `v` are present,
+  `G` is the join of `I₂` with the triangle-free graph `G − {u, v}`, a case of Theorem 1.9 of
+  **Gregory J. Puleo**, *Maximal k-edge-colorable subgraphs, Vizing's theorem, and Tuza's
+  conjecture*, Discrete Math. **340** (2017), 1573–1580. The Lean proof `two_hub_thm` is
+  independent of both: no text of this repository is taken from them, the proof uses a largest pair
+  of matchings off the two vertices and an exchange argument, not the list-edge-colouring argument
+  of the preprint or the edge-colouring argument of Puleo, and it does not distinguish adjacent from
+  non-adjacent vertices, so it also covers the adjacent case, which the hypotheses of both exclude.
+  Their formalisations are neither imported nor checked here.
 * The notion of a 2-matching without odd cycles, the packing formula for the triangles meeting two
-  hubs, and a template inequality (Lemma 6.3, inequality (4)) checked by computer on small graphs
-  (Propositions 7.1 and 8.1) appear in Gupta's preprint (§6–§8). The Book Inequality
-  (`Book167.book_inequality`) proves the `t = 1, R = F` case of that template inequality
-  (`1 + f(G) ≤ 2 β(G)`, with the 2-matching packing taken over `E(G)` rather than restricted to a
-  proper subset `R`) uniformly for every finite simple graph `G` with an edge; it does not prove
-  Gupta's full template inequality for general `t` and `R`. No text of this repository is taken
-  from the preprint.
-* The upstream-shape theorem, the `K₄` sharpness example and the Lean 4 formalization
-  (`BookCore.lean`, `BookInequality.lean`, `Book.lean`, `Sharp.lean`, `Challenge.lean`,
-  `Solution.lean`) are new to this version. `K₄` as the example showing the constant `2` is
-  sharp is classical and is formalized upstream as `erdos_167.variants.K4`; `K4_sharp` is an
-  independent proof and does not import it.
+  hubs (Lemma 6.2), and a finite template inequality are in Gupta's preprint (§6). Its Lemma 6.3
+  reduces the reducibility of the pair `{u, v}` in a 7-regular graph, for an edge `uv` of triangle
+  codegree 6 respectively 5, to the following inequality on the core `H`, to be had for some set
+  `R` of edges of `H`: `t + |R| + 2 q(R) ≤ 2 p(R)` with `t = 1`, respectively `t = 3`, where `q(R)`
+  is the vertex cover number of `H − R` and `p(R)` the largest number of pairwise edge-disjoint
+  triangles `uvx`, `uxy`, `vxy` with `xy ∈ R`. Proposition 7.1 verifies it by computer for every
+  graph `H` on six vertices other than `K₆` (`t = 1`). Proposition 8.1 (`t = 3`) finds that exactly
+  32 of the 1,024 labelled graphs on five vertices admit no such `R`; they form five isomorphism
+  classes, `K̄₅` (edgeless), `K_{1,4}`, `K₃ ⊔ K₂`, the bowtie `K₁ ∨ 2K₂` and `K₅`. The Book
+  Inequality does not prove that template inequality for general `t` and `R`. What it proves,
+  uniformly for every finite simple graph `G` with an edge, is its `t = 1` case at `R = F`, in the
+  form `1 + f(G) ≤ 2 beta(G)`: for a 2-cover `(S, F)` of minimum cost,
+  `1 + |F| + 2 q(F) ≤ 1 + f(G) ≤ 2 beta(G)`, where `beta(G)` is a maximum over all edges of `G`,
+  while `p(R)` counts only the triangles `uvx`, `uxy`, `vxy` with `xy ∈ R`. It gives no case with
+  `t = 3`. Books over triangle-free cores with at most six vertices are covered by Proposition 7.1
+  as well as by the Book Lemma, which has no bound on the size of the core. No text of this
+  repository is taken from the preprint.
+* The upstream-shape theorems, the `K₄` sharpness example and the Lean 4 formalization are new to
+  the versions in which they first appear. `K₄` as the example showing the constant `2` is sharp is
+  classical and is formalized upstream as `erdos_167.variants.K4`; `K4_sharp` is an independent
+  proof and does not import it.
 
 ## What is not claimed
 
-Three kinds of statement appear in this repository and its companion research note, and only the
-first is a theorem in the sense above:
+`erdos_167` (Tuza's conjecture) and its `K₅`-free case (Gupta, Question 12.4) remain open. The
+theorems of this repository concern books and graphs with two vertices meeting every triangle:
 
-| Kind | Statements | Evidence |
-|---|---|---|
-| Unconditional theorems, kernel-checked | `Book167.book_inequality`, `Book167.book_lemma`, `Book167.book_erdos_167`, `Book167.K4_sharp` | Lean kernel, gate, comparator, second kernels |
-| Written proofs, not formalized, not independently reviewed | strict Book Inequality `f(C) ≤ 2 * beta C - 2`; strict Book Lemma `τ(B(C)) ≤ 2 ν(B(C)) - 1` | exact check on all triangle-free cores with at most 7 vertices |
-| Finite evidence only | Tuza's inequality for graphs in which two vertices meet every triangle; the book-family cover lemma | exact checks through `n ≤ 7` and `n ≤ 5` respectively |
-
-In particular, the following is not claimed.
-
-* `erdos_167` (Tuza's conjecture) and its `K₅`-free case (Gupta, Question 12.4) remain open.
 * The Book Lemma is a statement about one book. A general `K₅`-free graph does not decompose into
   edge-disjoint books; for an edge `uv` of a `K₅`-free graph the common neighbourhood
   `N(u) ∩ N(v)` induces a triangle-free graph `C`, and `B(C)` is the induced subgraph on
   `{u, v} ∪ (N(u) ∩ N(v))`, but triangles of `G` sharing an edge with a triangle of this `B(C)`
   need not lie inside it.
-* Two strengthenings are **not** formalized and are not part of the compared theorems: a strict
-  Book Lemma (`τ(B(C)) ≤ 2 ν(B(C)) - 1` for every core other than a single edge on two vertices,
-  for which `τ = 2 ν`; so `τ = 2 ν` holds exactly for `K₄`), which rests on a written proof of
-  `f(C) ≤ 2 * beta C - 2` for cores with at least two edges and on an exact check on all
-  triangle-free cores with at most 7 vertices; and Tuza's inequality for *all* graphs in which some
-  two vertices meet every triangle, which has only finite evidence (all such graphs with at most 7
-  vertices). Both are recorded in the research repository, not here.
+* The Two-Hub Theorem is a statement about graphs with a hub pair. Nothing is claimed for graphs
+  without one, and no decomposition of a `K₅`-free graph into hub-pair graphs or books is claimed.
+* The finite checks of the companion research packet (all triangle-free cores with at most 7
+  vertices; all graphs with a hub pair and a triangle with at most 7 vertices) are evidence for
+  the statements before the formalization, not part of the verified results, and are not in this
+  repository.
+* The independent checks of both versions were made by AI models of a family other than the one
+  that wrote the Lean code, as text and evidence reviews; they are not Lean proofs. No human expert
+  has reviewed the Lean source of either version.
+* That the results are new beyond the overlaps listed under **Provenance** (Gupta's finite check,
+  Aparna Lakshmanan–Bujtás–Tuza, Puleo, Jandhyala) is not established: the search was not a full
+  literature search.
 
 ## Prior work
 
-Prior-work search on **24 December 2026**. The bibliographic data and registry records below were
-checked on **25 December 2026** against Crossref, arXiv, OpenAlex, publisher and preprint-server
+Prior-work search on **24 and 25 December 2026**. The bibliographic data and registry records
+below were checked on **25 December 2026** against Crossref, arXiv, DataCite, Zenodo, preprint-server
 pages, GitHub and the Palomar Registry (listed neutrally; no correctness claim is made about
 third-party preprints, and none of these repositories was checked by us):
 
@@ -197,33 +296,52 @@ third-party preprints, and none of these repositories was checked by us):
   Tuza**, *A conjecture on triangles of graphs*, Graphs and Combinatorics **6** (1990), 373–380,
   [doi:10.1007/BF01787705](https://doi.org/10.1007/BF01787705). The problem page lists the problem
   under P. Erdős, *Problems and results in combinatorial analysis and graph theory*, Discrete Math.
-  **72** (1988), 81–92.
+  **72** (1988), 81–92, [doi:10.1016/0012-365X(88)90196-3](https://doi.org/10.1016/0012-365X(88)90196-3).
 * **P. E. Haxell**, *Packing and covering triangles in graphs*, Discrete Math. **195** (1999),
-  251–254 (factor `66/23`); **L. Yi** ([arXiv:2608.23010](https://arxiv.org/abs/2608.23010),
-  `63/22`); **Wang** ([arXiv:2609.13831](https://arxiv.org/abs/2609.13831), `165/59`): universal
+  251–254 (factor `66/23`); **Lixing Yi** ([arXiv:2608.23010](https://arxiv.org/abs/2608.23010),
+  `63/22`); **Sichen Wang** ([arXiv:2609.13831](https://arxiv.org/abs/2609.13831), `165/59`,
+  formalized in Lean 4 in [`sichen-wang/tuza-lean`](https://github.com/sichen-wang/tuza-lean));
+  **Nguyen Minh Vuong** ([arXiv:2612.12882](https://arxiv.org/abs/2612.12882), `8/3`): universal
   bounds. The registry records the universal bound `81/29` as `PALOMAR-2026-11-22-000018` and
   Haxell's bound as `PALOMAR-2026-12-18-000175`.
+* **Gregory J. Puleo**, *Maximal k-edge-colorable subgraphs, Vizing's theorem, and Tuza's
+  conjecture*, Discrete Math. **340** (2017), 1573–1580,
+  [doi:10.1016/j.disc.2017.02.020](https://doi.org/10.1016/j.disc.2017.02.020)
+  ([arXiv:1510.07017](https://arxiv.org/abs/1510.07017)), Theorem 1.9: Tuza's inequality for every
+  join `Iₖ ∨ H` of an independent set with a triangle-free graph. A book whose hubs are not
+  adjacent is such a join with `k = 2`; see **Provenance**.
 * **G. Chapuy, M. DeVos, J. McDonald, B. Mohar and D. Scheide**, *Packing triangles in weighted
   graphs*, SIAM J. Discrete Math. **28**(1) (2014), 226–239: an edge-weighted version of the
   conjecture, with improved bounds in terms of the fractional packing number.
 * **J. Kahn and J. Park**, *Tuza's conjecture for random graphs*, Random Structures Algorithms
   **61**(2) (2022), 235–249: the conjecture for random graphs.
+* **Vamshi Jandhyala**, *Tuza's conjecture for graphs with an independent set meeting every
+  triangle*, Hexagon preprint
+  [`hexagon:2612.03499v1`](https://hexagonmath.org/2612.03499v1), 17 December 2026 (17 pages;
+  the same text is deposited as [doi:10.5281/zenodo.25158026](https://doi.org/10.5281/zenodo.25158026)):
+  the conjecture for every graph with an independent set of at most four vertices meeting every
+  triangle, with a Lean 4 formalisation of its Theorem 1.1 and Corollary 1.2 in
+  [`jvvk/mathematics`](https://github.com/jvvk/mathematics/tree/tuza-independent-transversal-v2/tuza-independent-transversal)
+  (tag `tuza-independent-transversal-v2`). Its page marks the text as primarily AI-generated and as
+  not checked by any human. See **Provenance** for the overlap with `two_hub`.
 * **A. Gupta**, [arXiv:2608.06538](https://arxiv.org/abs/2608.06538) (maximum degree at most 7). Its
   Question 12.4 asks whether every `K₅`-free graph satisfies `τ ≤ 2 ν` and records that the core of an
   edge in a `K₅`-free graph is triangle-free. Its §6 defines the same 2-matchings without odd cycles,
   proves the packing formula for the triangles meeting two hubs (Lemma 6.2), and reduces the reducibility
-  of an edge of codegree 5 or 6 to a template inequality (`t + |R| + 2 q(R) ≤ 2 p(R)`, Lemma 6.3,
-  inequality (4)), verified by computer in Proposition 7.1 (6 vertices, `t = 1`, all graphs except
-  `K₆`) and Proposition 8.1 (5 vertices, `t = 3`, 32 labelled graphs in 5 isomorphism classes).
-  Here `Book167.book_inequality` proves the `t = 1, R = F` case (`1 + f(G) ≤ 2 β(G)`, with packing
-  taken over `E(G)` rather than restricted to `R`) uniformly over every finite simple graph with an
-  edge — it does not prove the full template inequality for general `t` and `R` — and overlaps with
-  Gupta's Proposition 7.1 checks on triangle-free cores with at most 6 vertices.
+  of an edge of triangle codegree 6, respectively 5, to the template inequality `t + |R| + 2 q(R) ≤ 2 p(R)`
+  with `t = 1`, respectively `t = 3` (Lemma 6.3). Proposition 7.1 verifies that inequality by computer
+  for every graph on six vertices other than `K₆`; Proposition 8.1, for five vertices and `t = 3`, finds
+  exactly 32 of the 1,024 labelled graphs with no such `R`, in five isomorphism classes. The Book
+  Inequality proves the case `t = 1` at `R = F`, with the packing taken over all edges of the graph, for
+  every graph with an edge, and not the template inequality for general `t, R` (**Provenance**).
   **Kandasamy** ([arXiv:2610.15269](https://arxiv.org/abs/2610.15269), maximum degree at most 10).
 * **S. Aparna Lakshmanan, Csilla Bujtás and Zsolt Tuza**, *Small edge sets meeting all triangles of
   a graph*, Graphs and Combinatorics **28**(3) (2012), 381–392,
   [doi:10.1007/s00373-011-1048-8](https://doi.org/10.1007/s00373-011-1048-8) (4-colourable graphs);
-  **G. Puleo** ([arXiv:1308.2211](https://arxiv.org/abs/1308.2211), maximum average degree below 7);
+  **G. Puleo**, *Tuza's conjecture for graphs with maximum average degree less than 7*, European J.
+  Combin. **49** (2015), 134–152,
+  [doi:10.1016/j.ejc.2015.03.006](https://doi.org/10.1016/j.ejc.2015.03.006)
+  ([arXiv:1308.2211](https://arxiv.org/abs/1308.2211));
   **Fábio Botler, Cristina G. Fernandes and Juan Gutiérrez**, *On Tuza's conjecture for
   triangulations and graphs with small treewidth*, Discrete Math. **344**(4) (2021), Article 112281
   (treewidth at most 6).
@@ -244,11 +362,14 @@ third-party preprints, and none of these repositories was checked by us):
   the statement of `erdos_167`, the `3k` bound and the `K₄` example `erdos_167.variants.K4` (pull
   requests 6678 and 10444). The repository does not import it.
 
-No Lean 4 formalization of Tuza's inequality for books over arbitrary triangle-free cores was
-found on 24–25 December 2026 in erdosproblems.com, erdosproblems.ai, erdosproblemaday.com, the
-formal-conjectures issues and pull requests, the Palomar Registry, GitHub and arXiv (first pass
-24 December at 16:09 UTC, recheck at 21:52 UTC, and release-day recheck 25 December at 03:10 UTC).
-This was not a full literature search, so novelty beyond these sources is not established.
+No Lean 4 formalization of Tuza's inequality for books over arbitrary triangle-free cores, of its
+strict form, or for graphs in which two adjacent vertices meet every triangle, with spokes possibly
+missing, was found on 24 and
+25 December 2026 in erdosproblems.com, erdosproblems.ai, erdosproblemaday.com, the
+formal-conjectures issues and pull requests, the Palomar Registry, GitHub and arXiv (first pass at
+16:09 UTC on 24 December, recheck of the same sources at 21:52 UTC, and a further search on
+25 December, which found the preprint of Jandhyala for the independent case). This was not a full
+literature search, so novelty beyond these sources is not established.
 
 ## How to verify
 
@@ -263,22 +384,23 @@ Mathlib `v4.37.0` = `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`) and Python 3:
 and runs:
 
 1. `python3 -I -B scripts/check_statements.py` — `Challenge.lean` copies the upstream proposition,
-   the two upstream definitions and the fifteen project definitions word for word from the project
-   files, and the four statements are identical in `Challenge.lean`, `Solution.lean` and the backing `*_thm`
-   theorems (with four negative controls).
-2. `lake env lean Challenge.lean` — exactly four `declaration uses 'sorry'` warnings and no other
+   the two upstream definitions and the sixteen project definitions word for word from the project
+   files, and the nine statements are identical in `Challenge.lean`, `Solution.lean` and the backing
+   `*_thm` theorems (with seven negative controls).
+2. `lake env lean Challenge.lean` — exactly nine `declaration uses 'sorry'` warnings and no other
    diagnostic.
-3. `lake build Pinned BookCore BookInequality Book Sharp` and `lake build Solution`.
+3. `lake build Pinned BookCore BookInequality Book Sharp TwoHub StrictBook` and `lake build Solution`.
 4. `python3 scripts/lean_gate.py` — source scan, build, pinned-package check, `leanchecker`
-   kernel replay of the six proof modules, and the out-of-band axiom audit of the eight theorems.
+   kernel replay of the seven proof modules and `Solution` (eight modules), and the out-of-band
+   axiom audit of the eighteen theorems.
 
-It ends with `RESULT: PASS`. For registry comparison, `comparator.json` names the four public
-theorems (`lake comparator --config comparator.json`). On 24 December 2026, on a fresh build, all
+It ends with `RESULT: PASS`. For registry comparison, `comparator.json` names the nine public
+theorems (`lake comparator --config comparator.json`). On 25 December 2026, on a fresh build, all
 of the following passed on this tree: `verify.sh` (`RESULT: PASS`), `lake comparator` ("Your
 solution is okay!"), and a second-kernel dry run (Lean export of both modules with the compared
-theorems: `con-ron --verified` accepts all 9974 declarations of the `Solution` export and declines
-the `Challenge` export for its use of `sorryAx`; `nanoda` accepts the `Solution` export under
-strict axioms, 10790 declarations, and rejects the `Challenge` export).
+theorems: `con-ron --verified` accepts every declaration of the `Solution` export and declines the
+`Challenge` export for its use of `sorryAx`; `nanoda` accepts the `Solution` export under strict
+axioms and rejects the `Challenge` export).
 
 GitHub Actions CI (`.github/workflows/verify.yml`) runs `bash verify.sh` on every push, tag and
 pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mechanical preflight.
@@ -288,9 +410,14 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
 - **Proof of the Book Inequality:** Gemini Neon (High), in an independent blind review of the
   first-round packet (24 December 2026); the same review falsified the first round's max-cut lemma.
 - **Cover and packing witnesses; bipartite-core book lemma:** GLM 5.4 (first round).
-- **Lean 4 formalization, `Challenge.lean` / `Solution.lean`, `comparator.json`, packaging and
-  this file:** GLM 5.4 (version 0.1.0). Checked by the mechanical gate, the textual identity check
-  in `verify.sh`, `lake comparator` and the two second kernels.
+- **Strict Book Lemma (proof sketch), Two-Hub Theorem, equality case; Lean 4 formalization of
+  `TwoHub.lean` and `StrictBook.lean`; extension of `Challenge.lean` / `Solution.lean`,
+  `comparator.json` and the verification scripts; this version of this file and of
+  `formalization.yaml`:** GLM 5.4 (version 0.2.0). Checked by the mechanical gate, the textual
+  identity check in `verify.sh`, `lake comparator` and the two second kernels, and reviewed on
+  25 December 2026 by another model family (next item); no human has reviewed this version.
+- **Lean 4 formalization of `BookCore.lean`, `BookInequality.lean`, `Book.lean`, `Sharp.lean`,
+  `Challenge.lean` / `Solution.lean`, `comparator.json`, packaging (version 0.1.0):** GLM 5.4.
 - **Independent checks of version 0.1.0 (24 December 2026, Gemini Neon (High), a model family
   other than the one that wrote the Lean code):** a proof-blind statement check, which read
   `Challenge.lean`, `Pinned.lean`, `comparator.json` and the metadata but no proof file, confirmed
@@ -302,18 +429,27 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
   research packet and reproduced the author's digests, found no objection to the mathematics, the
   proofs or the kernel checks. Its objections concerned the citations and metadata of this file
   and of `formalization.yaml` (private internal names, bibliographic errors, missing credits,
-  stale disclaimers); they are corrected, and the corrected text has not been reviewed again.
-  Neither check covered the correctness of the third-party work cited under **Prior work**.
-- **Version 0.1.1 metadata-only update (25 December 2026, Gemini Neon (High), authorized by
-  Nicolas Fernando Martini):** updated `README.md`, `formalization.yaml`, `CITATION.cff` and
-  `.github/workflows/palomar-preflight.yml` to resolve the Palomar editorial review of version
-  0.1.0 (`review.reviewers` consistency, Gupta template `t = 1, R = F` scope, and qualified
-  opening scope wording). Every `.lean` file, `comparator.json`, `lakefile.toml`,
-  `lake-manifest.json`, `lean-toolchain`, `verify.sh` and `scripts/` remains byte-identical to
-  version 0.1.0.
-- **Human supervision and review status:** Nicolas Fernando Martini supervised the workflow and
-  authorized publication of versions 0.1.0 and 0.1.1. No separate human review (by the author or
-  an external expert) of the Lean source has been completed.
+  stale disclaimers); they are corrected, and the checks of version 0.2.0 (next item) read the
+  corrected metadata again. Neither check covered the correctness of the third-party work cited
+  under **Prior work**.
+- **Independent checks of version 0.2.0 (25 December 2026, Gemini Neon (High), the model family
+  that made the checks of version 0.1.0 and not the one that wrote the Lean code; no author
+  verdict was shared):** a proof-blind statement check, which read `Challenge.lean`,
+  `Pinned.lean`, `comparator.json` and the metadata but no proof file, confirmed that the three
+  upstream declarations still match the pinned upstream files word for word, audited the sixteen
+  project definitions, found none of the nine theorems vacuous, truncated or dependent on an edge
+  case, and returned `MATCH / NON-VACUOUS (9/9)`; it is a text comparison, not a Lean proof. A
+  blind adversarial review read `TwoHub.lean` and `StrictBook.lean` line by line, confirmed that
+  the Lean files of version 0.1.0 are byte-identical to that version, re-executed the
+  exact-arithmetic verifier of the companion research packet read-only and reproduced its digests,
+  and checked the kernel, comparator and second-kernel logs against the exported tree: no
+  objection to the mathematics, the Lean proofs, the Gate-0 packet or the kernel checks. Both
+  found that this file and `formalization.yaml` overstated the relation of the Book Inequality to
+  Gupta's template inequality and the novelty of the results, together with a miscount, citation
+  errors and stale review statements; these are corrected in this version, and the corrected text
+  has not been reviewed again. Neither check covered the correctness of the third-party work cited
+  under **Prior work**.
+- **Human review and publication:** pending. No human expert has reviewed the Lean source.
 
 ## Citation
 

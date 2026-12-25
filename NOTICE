@@ -1,4 +1,5 @@
-Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores (Lean 4)
+Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two
+Vertices Meeting Every Triangle (Lean 4)
 Copyright 2026 Nicolas Fernando Martini
 
 Original code and Lean 4 proofs in this repository are licensed under the

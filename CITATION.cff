@@ -1,28 +1,28 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Books over Triangle-Free Cores Satisfy Tuza's Inequality: the Book Inequality and the Book Lemma in Lean 4"
+title: "Tuza's Inequality for Books over Triangle-Free Cores and for Graphs with Two Vertices Meeting Every Triangle in Lean 4"
 type: software
-version: "0.1.1"
+version: "0.2.0"
 date-released: "2026-12-25"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-167-book-lemma"
 authors:
   - given-names: "Nicolas Fernando"
     family-names: "Martini"
+    email: nmartini.dev@gmail.com
     alias: "rolottr"
 abstract: >-
   Lean 4 kernel-verified results for Erdős Problem #167 (Tuza's conjecture, tau <= 2 nu) on the
-  uniform class of books B(C) over arbitrary finite triangle-free cores C with an edge: the Book
-  Inequality f(G) <= 2 beta(G) - 1 uniformly for every finite simple graph G with an edge (the
-  t = 1, R = F case of Gupta's Section 6 template inequality; proof due to Gemini Neon's blind
-  review), the Book Lemma tau(B(C)) <= 2 nu(B(C)) for every triangle-free C with an edge, the
-  same theorem in the shape of the upstream statement erdos_167 of
-  google-deepmind/formal-conjectures at commit 92123779a5974d3bdd8e5b662b8e9f1fad8d816c, and the
-  sharpness example K4 (tau = 2, nu = 1). These books are K5-free, overlapping with Aparna
-  Lakshmanan, Bujtás and Tuza (2012) on bipartite cores and with Gupta's Proposition 7.1 checks
-  on cores of at most 6 vertices while also covering non-bipartite triangle-free cores of
-  arbitrary order, degree and chromatic number. Both the general K5-free case and the full
-  conjecture remain open.
+  class of books B(C) over an arbitrary triangle-free core C and on the class of graphs in which
+  two vertices meet every triangle: the Book Inequality f(G) <= 2 beta(G) - 1 for every graph G
+  with an edge (the proof is due to Gemini Neon's blind review), the Book Lemma
+  tau(B(C)) <= 2 nu(B(C)) for every triangle-free C with an edge and its upstream shape, the K4
+  sharpness example (tau = 2, nu = 1), the Strict Book Lemma tau(B(C)) <= 2 nu(B(C)) - 1 for
+  every C with more than two vertices, the equality case tau = 2 nu exactly for the book over a
+  core with two vertices, and the Two-Hub Theorem tau(G) <= 2 nu(G) for every graph G with two
+  vertices meeting every triangle (the non-adjacent case of which is due to Puleo and to a
+  preprint of Jandhyala). These graphs are K5-free, so these are instances of the K5-free case
+  posed as Question 12.4 in Gupta's 2026 preprint. The full conjecture remains open.
 keywords:
   - Erdős problems
   - Erdős #167

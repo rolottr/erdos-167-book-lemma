@@ -13,11 +13,12 @@ edges (Tuza's conjecture). In Lean the statement is `Erdos167.erdos_167`, the pr
 of google-deepmind/formal-conjectures (commit `92123779a5974d3bdd8e5b662b8e9f1fad8d816c`, the commit
 named in `Pinned.lean`), copied word for word. The conjecture is open and is **not** claimed here.
 
-This file states four results about the *book* `book C` over a triangle-free graph `C` (two
-adjacent hubs, both joined to every vertex of `C`, the core `C` supplying the remaining edges);
-each is left as a `sorry` here and proved in `Solution.lean`. The definitions they mention are
-copied word for word from the project files (`Pinned.lean`, `BookCore.lean`, `Book.lean` and
-`Sharp.lean`), so that this file depends on Mathlib only.
+This file states nine results: seven about the *book* `book C` over a triangle-free graph `C` (two
+adjacent hubs, both joined to every vertex of `C`, the core `C` supplying the remaining edges) and
+two about graphs in which two vertices meet every triangle; each is left as a `sorry` here and
+proved in `Solution.lean`. The definitions they mention are copied word for word from the project
+files (`Pinned.lean`, `BookCore.lean`, `Book.lean`, `Sharp.lean` and `TwoHub.lean`), so that this
+file depends on Mathlib only.
 
 | Declaration | Meaning |
 |---|---|
@@ -25,8 +26,14 @@ copied word for word from the project files (`Pinned.lean`, `BookCore.lean`, `Bo
 | `Book167.book_lemma` | **Book Lemma.** For every triangle-free `C` with an edge, the book over `C` satisfies Tuza's inequality `tau (book C) ≤ 2 * nu (book C)` |
 | `Book167.book_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of `book C` has at most `k` members, then `book C` can be made triangle-free by deleting at most `2 * k` edges |
 | `Book167.K4_sharp` | **Sharpness.** The book over a single edge is `K₄`, with `tau = 2` and `nu = 1`; the constant `2` cannot be improved |
+| `Book167.strict_book_lemma` | **Strict Book Lemma.** For every triangle-free `C` with an edge and more than two vertices, `tau (book C) ≤ 2 * nu (book C) - 1` |
+| `Book167.book_equality_iff` | **Equality.** For every triangle-free `C` with an edge, `tau (book C) = 2 * nu (book C)` holds exactly when `C` has two vertices, in which case the book is `K₄` |
+| `Book167.strict_book_erdos_167` | the Strict Book Lemma in the shape of the upstream statement: if every triangle packing of `book C` has at most `k` members, then `book C` can be made triangle-free by deleting at most `2 * k - 1` edges |
+| `Book167.two_hub` | **Two-Hub Theorem.** For every graph `G` with two distinct vertices `u`, `v` that meet every triangle (`HubPair G u v`), `tau G ≤ 2 * nu G` |
+| `Book167.two_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
 
-The book is an instance of the problem, not the whole problem: `erdos_167` is not proved.
+The books and the graphs with two vertices meeting every triangle are instances of the problem, not
+the whole problem: `erdos_167` is not proved.
 -/
 
 @[expose] public section
@@ -137,6 +144,9 @@ def book (C : SimpleGraph V) : SimpleGraph (V ⊕ Bool) where
 /-- Copied word for word from `Sharp.lean`. -/
 abbrev K4book : SimpleGraph (Fin 2 ⊕ Bool) := book (⊤ : SimpleGraph (Fin 2))
 
+/-- Copied word for word from `TwoHub.lean`. -/
+def HubPair (G : SimpleGraph V) (u v : V) : Prop := ∀ t, IsTriangle G t → u ∈ t ∨ v ∈ t
+
 /-! ## The statements, copied word for word from the project files -/
 
 /-- The statement of `book_inequality_thm` (`BookInequality.lean`), copied word for word. -/
@@ -156,6 +166,33 @@ theorem book_erdos_167 (C : SimpleGraph V) (hC : C.CliqueFree 3) (hne : C.edgeFi
 
 /-- The statement of `K4_sharp_thm` (`Sharp.lean`), copied word for word. -/
 theorem K4_sharp : tau K4book = 2 ∧ nu K4book = 1 := by
+  sorry
+
+/-- The statement of `strict_book_lemma_thm` (`StrictBook.lean`), copied word for word. -/
+theorem strict_book_lemma (C : SimpleGraph V) (hC : C.CliqueFree 3) (hne : C.edgeFinset.Nonempty)
+    (hV : Fintype.card V ≠ 2) : tau (book C) ≤ 2 * nu (book C) - 1 := by
+  sorry
+
+/-- The statement of `book_equality_iff_thm` (`StrictBook.lean`), copied word for word. -/
+theorem book_equality_iff (C : SimpleGraph V) (hC : C.CliqueFree 3) (hne : C.edgeFinset.Nonempty) :
+    tau (book C) = 2 * nu (book C) ↔ Fintype.card V = 2 := by
+  sorry
+
+/-- The statement of `strict_book_erdos_167_thm` (`StrictBook.lean`), copied word for word. -/
+theorem strict_book_erdos_167 (C : SimpleGraph V) (hC : C.CliqueFree 3) (hne : C.edgeFinset.Nonempty)
+    (hV : Fintype.card V ≠ 2) (k : ℕ) (hk : ∀ T, (book C).IsTrianglePacking T → T.card ≤ k) :
+    (book C).CanBeMadeTriangleFree (2 * k - 1) := by
+  sorry
+
+/-- The statement of `two_hub_thm` (`TwoHub.lean`), copied word for word. -/
+theorem two_hub {G : SimpleGraph V} {u v : V} (huv : u ≠ v) (hp : HubPair G u v) :
+    tau G ≤ 2 * nu G := by
+  sorry
+
+/-- The statement of `two_hub_erdos_167_thm` (`TwoHub.lean`), copied word for word. -/
+theorem two_hub_erdos_167 {G : SimpleGraph V} {u v : V} (huv : u ≠ v) (hp : HubPair G u v)
+    (k : ℕ) (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) :
+    G.CanBeMadeTriangleFree (2 * k) := by
   sorry
 
 end Book167

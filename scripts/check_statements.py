@@ -5,7 +5,8 @@ Text comparison (whitespace-normalised), run by verify.sh. Nothing here is a Lea
 checks are `lake build`, `leanchecker` and the out-of-band axiom audit of scripts/lean_gate.py, and the
 statement match between Challenge.lean and Solution.lean that a registry makes is `lake comparator`.
 Four negative controls at the end show that the comparison fails on a changed statement, a missing
-statement, a changed definition and a Solution that differs from the Challenge.
+statement, a changed definition and a Solution that differs from the Challenge; three further ones do
+the same for the theorems and the definition added in version 0.2.0.
 """
 import re
 import sys
@@ -14,7 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # public name -> source file of its backing theorem NAME_thm
 BACKING = {"book_inequality": "BookInequality.lean", "book_lemma": "Book.lean",
-           "book_erdos_167": "Book.lean", "K4_sharp": "Sharp.lean"}
+           "book_erdos_167": "Book.lean", "K4_sharp": "Sharp.lean",
+           "strict_book_lemma": "StrictBook.lean", "book_equality_iff": "StrictBook.lean",
+           "strict_book_erdos_167": "StrictBook.lean", "two_hub": "TwoHub.lean",
+           "two_hub_erdos_167": "TwoHub.lean"}
 # definition -> source file
 DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pinned.lean",
                "erdos_167": "Pinned.lean",
@@ -23,7 +27,7 @@ DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pin
                "f": "BookCore.lean",
                "IsTriangle": "Book.lean", "EdgeIn": "Book.lean", "IsTriangleCover": "Book.lean",
                "tau": "Book.lean", "nu": "Book.lean", "bookAdj": "Book.lean", "book": "Book.lean",
-               "K4book": "Sharp.lean"}
+               "K4book": "Sharp.lean", "HubPair": "TwoHub.lean"}
 
 
 def norm(s):
@@ -68,7 +72,7 @@ def prefix_before(text, decl_pattern):
 def check(challenge_text, solution_text, root=ROOT):
     challenge = strip_docs(challenge_text)
 
-    # 1. the pinned upstream proposition and the eighteen project definitions the statements reach:
+    # 1. the pinned upstream proposition and the nineteen project definitions the statements reach:
     #    Challenge.lean == source file
     for name, source in DEFINITIONS.items():
         src = strip_docs((root / source).read_text(encoding="utf-8"))
@@ -112,6 +116,14 @@ def main():
          lambda t: t.replace("∧ X.card = n}", "∧ X.card = n + 1}", 1)),
         ("Solution differing from Challenge (2 * beta G - 1 -> 2 * beta G in book_inequality)", "solution",
          lambda t: t.replace("f G ≤ 2 * beta G - 1 :=", "f G ≤ 2 * beta G :=", 1)),
+        ("a changed statement added in 0.2.0 (strict_book_lemma: 2 * nu - 1 -> 2 * nu)", "challenge",
+         lambda t: t.replace("tau (book C) ≤ 2 * nu (book C) - 1 := by",
+                             "tau (book C) ≤ 2 * nu (book C) := by", 1)),
+        ("a changed definition added in 0.2.0 (HubPair: or -> and)", "challenge",
+         lambda t: t.replace("IsTriangle G t → u ∈ t ∨ v ∈ t", "IsTriangle G t → u ∈ t ∧ v ∈ t", 1)),
+        ("a changed statement added in 0.2.0 (two_hub_erdos_167: 2 * k -> 3 * k in Solution)", "solution",
+         lambda t: t.replace("    G.CanBeMadeTriangleFree (2 * k) :=\n  two_hub_erdos_167_thm huv hp k hk",
+                             "    G.CanBeMadeTriangleFree (3 * k) :=\n  two_hub_erdos_167_thm huv hp k hk", 1)),
     ]
     for label, which, mutate in controls:
         c2 = mutate(challenge_text) if which == "challenge" else challenge_text
