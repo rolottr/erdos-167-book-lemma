@@ -19,7 +19,17 @@
     "Book167.leaf_peel_erdos_167",
     "Book167.forest_hub",
     "Book167.forest_hub_erdos_167",
-    "Book167.K5_free_of_forest_hubs"
+    "Book167.K5_free_of_forest_hubs",
+    "Book167.hub_peel2",
+    "Book167.hub_peel2_erdos_167",
+    "Book167.K5_free_of_hub_peel2",
+    "Book167.cmn_forest_hub",
+    "Book167.cmn_forest_hub_erdos_167",
+    "Book167.no_cmn_hub",
+    "Book167.no_cmn_hub_erdos_167",
+    "Book167.hub_tri_peel",
+    "Book167.hub_tri_peel_erdos_167",
+    "Book167.K5_free_of_hub_tri_peel"
   ],
   "permitted_axioms": [
     "propext",

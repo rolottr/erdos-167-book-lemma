@@ -5,7 +5,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
-# Challenge: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores, for graphs with two vertices meeting every triangle, for three such vertices one of which forms no diamond with either of the other two, and for hub sets that peel off one by one
+# Challenge: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores, for graphs with two vertices meeting every triangle, for three such vertices one of which forms no diamond with either of the other two, for hub sets that peel off one by one, and for hub sets that peel off with the edges between the hubs free
 
 [Erdős Problem #167](https://www.erdosproblems.com/167) asks whether every graph `G` with no
 `k + 1` pairwise edge-disjoint triangles can be made triangle-free by deleting at most `2 * k`
@@ -14,18 +14,26 @@ edges (Tuza's conjecture). In Lean the statement is `Erdos167.erdos_167`, the pr
 of google-deepmind/formal-conjectures (commit `92123779a5974d3bdd8e5b662b8e9f1fad8d816c`, the commit
 named in `Pinned.lean`), copied word for word. The conjecture is open and is **not** claimed here.
 
-This file states eighteen results: seven about the *book* `book C` over a triangle-free graph `C`
+This file states twenty-eight results: seven about the *book* `book C` over a triangle-free graph `C`
 (two adjacent hubs, both joined to every vertex of `C`, the core `C` supplying the remaining edges),
 two about graphs in which two vertices meet every triangle, four about graphs in which three
 vertices meet every triangle and one of them forms no *diamond* with either of the other two
 (`HubTriple`: no edge of the graph with both ends adjacent to that vertex and different from the
-other two has both ends adjacent to one of them), and five about hub sets that peel off one by one
+other two has both ends adjacent to one of them), five about hub sets that peel off one by one
 (two for three vertices `w`, `j`, `r` meeting every triangle when `w` is not adjacent to `r` and no
 edge of the graph outside `{j, r}` has both ends adjacent to both `w` and `r`, see `LeafPeel` below;
-three for a set `S` of hubs, of any size, whose *hub graph* `hubGraph G S` has no cycle); each is
-left as a `sorry` here and proved in `Solution.lean`. The definitions they mention are copied word
-for word from the project files (`Pinned.lean`, `BookCore.lean`, `Book.lean`, `Sharp.lean`,
-`TwoHub.lean`, `ThreeHub.lean` and `HubForest.lean`), so that this file depends on Mathlib only.
+three for a set `S` of hubs, of any size, whose *hub graph* `hubGraph G S` has no cycle), and ten
+about hub sets that peel off with the edges between the hubs free (three for an *elimination order
+with hub edges free* `HubPeel2`, see below; two for a set `S` of hubs whose *common-neighbour graph*
+`cmnGraphOn G S` has no cycle; two for a set `S` of hubs no two of which have a common neighbour, a
+case of the preceding one in which no hub is adjacent to two others (a hub adjacent to two hubs is a
+common neighbour of them), so that the hub graph has maximum degree at most 1; and three for three
+vertices `w`, `j`, `r` meeting every
+triangle when no vertex outside the triple is adjacent to both `w` and `r`, see `HubTriPeel` below);
+each is left as a `sorry` here and proved in `Solution.lean`. The definitions they mention are copied
+word for word from the project files (`Pinned.lean`, `BookCore.lean`, `Book.lean`, `Sharp.lean`,
+`TwoHub.lean`, `ThreeHub.lean`, `HubForest.lean` and `CyclicHub.lean`), so that this file depends on
+Mathlib only.
 
 | Declaration | Meaning |
 |---|---|
@@ -47,10 +55,21 @@ for word from the project files (`Pinned.lean`, `BookCore.lean`, `Book.lean`, `S
 | `Book167.forest_hub` | **Forest Theorem.** For every graph `G` with a set `S` of at least two vertices that meets every triangle and whose hub graph `hubGraph G S` (two hubs adjacent when `G` has the edge between them or when an edge of `G` outside `S` has both ends adjacent to both) has no cycle, `tau G ≤ 2 * nu G` |
 | `Book167.forest_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
 | `Book167.K5_free_of_forest_hubs` | every graph with a hub set whose hub graph has no cycle is K₅-free |
+| `Book167.hub_peel2` | **Elimination orders with hub edges free.** For every graph `G` with a set `S` of hubs that peel off one by one as described under `HubPeel2` below (either two hubs meeting every triangle, or a hub `w` peeled with a partner `j`, every triangle meeting `w` or a hub left, and for no hub `s` left other than `j` does an edge outside the hub set in a triangle with `w` have both ends adjacent to `s`, or touch `s` at all when `w` and `s` are adjacent; the hub `w` may be adjacent to any number of the hubs left), `tau G ≤ 2 * nu G` |
+| `Book167.hub_peel2_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.K5_free_of_hub_peel2` | every graph with an elimination order with hub edges free is K₅-free |
+| `Book167.cmn_forest_hub` | **Common-Neighbour Forest Theorem.** For every graph `G` with a set `S` of at least two hubs meeting every triangle whose *common-neighbour graph* `cmnGraphOn G S` (two hubs adjacent when some vertex is adjacent to both) has no cycle, `tau G ≤ 2 * nu G` |
+| `Book167.cmn_forest_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.no_cmn_hub` | **No common neighbours.** For every graph `G` with a set `S` of at least two hubs meeting every triangle such that no two hubs have a common neighbour (a hub counts: no hub is adjacent to two others), `tau G ≤ 2 * nu G`. A special case of `cmn_forest_hub`, and of the Forest Theorem `forest_hub` of version 0.4.0: under this hypothesis the hub graph `G[S]` has maximum degree at most 1 and no cycle |
+| `Book167.no_cmn_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.hub_tri_peel` | **Hub-Triangle-Peel Theorem.** For every graph `G` with three distinct vertices `w`, `j`, `r` that meet every triangle and such that no vertex outside the triple is adjacent to both `w` and `r` (`HubTriPeel G w j r`; the hub edge `w r` may exist, and `w` and `j`, or `j` and `r`, may lie in 4-cliques or share edges), `tau G ≤ 2 * nu G` |
+| `Book167.hub_tri_peel_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, then `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.K5_free_of_hub_tri_peel` | every graph with three vertices as in `hub_tri_peel` is K₅-free |
 
 The books, the graphs with two vertices meeting every triangle, the graphs with three such
-vertices and the graphs with a hub set that peels off one by one are instances of the problem, not
-the whole problem: `erdos_167` is not proved.
+vertices, the graphs with a hub set that peels off one by one and the graphs with a hub set that
+peels off with the edges between the hubs free are instances of the problem, not the whole problem:
+`erdos_167` is not proved.
 -/
 
 @[expose] public section
@@ -200,6 +219,58 @@ def hubGraphOn (G : SimpleGraph V) (S T : Finset V) : SimpleGraph V where
 /-- Copied word for word from `HubForest.lean`. -/
 def hubGraph (G : SimpleGraph V) (S : Finset V) : SimpleGraph V := hubGraphOn G S S
 
+/-! ### The definitions reached by `HubPeel2`, copied word for word from `TwoHub.lean` and `HubForest.lean` -/
+
+/-- Copied word for word from `TwoHub.lean`. -/
+def ends (R : Finset (Sym2 V)) : Finset V := R.biUnion (fun e => e.toFinset)
+
+/-- Copied word for word from `HubForest.lean`. -/
+noncomputable def layerEdges (G : SimpleGraph V) (w : V) (S : Finset V) : Finset (Sym2 V) :=
+  G.edgeFinset.filter (fun e => ∀ x ∈ e, G.Adj w x ∧ x ∉ S)
+
+/-- Copied word for word from `HubForest.lean`. -/
+noncomputable def lam (G : SimpleGraph V) (w : V) (S : Finset V) : ℕ :=
+  sSup {n | ∃ M : Finset (Sym2 V), IsMatchingEdges M ∧ M ⊆ layerEdges G w S ∧ M.card = n}
+
+/-- Copied word for word from `HubForest.lean`. -/
+def lpDeleted (w : V) (N : Finset (Sym2 V)) : Set (Sym2 V) := {e | e ∈ N ∨ ∃ x ∈ ends N, e = s(w, x)}
+
+/-- Copied word for word from `HubForest.lean`. -/
+def lpPeeled (G : SimpleGraph V) (w : V) (N : Finset (Sym2 V)) : SimpleGraph V :=
+  G.deleteEdges (lpDeleted w N)
+
+/-! ### The definitions of version 0.5.0, copied word for word from `CyclicHub.lean` -/
+
+/-- Copied word for word from `CyclicHub.lean`. -/
+inductive HubPeel2 : SimpleGraph V → Finset V → Prop
+  | base (G : SimpleGraph V) {a b : V} (hab : a ≠ b) (meets : ∀ t, IsTriangle G t → a ∈ t ∨ b ∈ t) :
+      HubPeel2 G {a, b}
+  | step (G : SimpleGraph V) (w j : V) (S : Finset V) (hw : w ∉ S) (hj : j ∈ S)
+      (meets : ∀ t, IsTriangle G t → w ∈ t ∨ ∃ s ∈ S, s ∈ t)
+      (noShared : ∀ s ∈ S, s ≠ j → ∀ ⦃x y : V⦄, G.Adj x y → G.Adj w x → G.Adj w y →
+          x ∉ insert w S → y ∉ insert w S → ¬ (G.Adj s x ∧ G.Adj s y))
+      (noTouch : ∀ s ∈ S, s ≠ j → G.Adj w s → ∀ ⦃x y : V⦄, G.Adj x y → G.Adj w x → G.Adj w y →
+          x ∉ insert w S → y ∉ insert w S → ¬ (G.Adj s x ∨ G.Adj s y))
+      (N : Finset (Sym2 V)) (hN : IsMatchingEdges N) (hsub : N ⊆ layerEdges G w (insert w S))
+      (hmax : N.card = lam G w (insert w S)) (rest : HubPeel2 (lpPeeled G w N) S) :
+      HubPeel2 G (insert w S)
+
+/-- Copied word for word from `CyclicHub.lean`. -/
+def cmnGraphOn (G : SimpleGraph V) (S : Finset V) : SimpleGraph V where
+  Adj a b := a ∈ S ∧ b ∈ S ∧ a ≠ b ∧ ∃ x, G.Adj a x ∧ G.Adj b x
+  symm := ⟨fun a b h => by
+    obtain ⟨ha, hb, hne, x, h1, h2⟩ := h
+    exact ⟨hb, ha, hne.symm, x, h2, h1⟩⟩
+  loopless := ⟨fun a h => h.2.2.1 rfl⟩
+
+/-- Copied word for word from `CyclicHub.lean`. -/
+structure HubTriPeel (G : SimpleGraph V) (w j r : V) : Prop where
+  w_ne_j : w ≠ j
+  w_ne_r : w ≠ r
+  j_ne_r : j ≠ r
+  meets : ∀ t, IsTriangle G t → w ∈ t ∨ j ∈ t ∨ r ∈ t
+  no_cmn : ∀ ⦃z : V⦄, z ≠ w → z ≠ j → z ≠ r → ¬ (G.Adj w z ∧ G.Adj r z)
+
 /-! ## The statements, copied word for word from the project files -/
 
 /-- The statement of `book_inequality_thm` (`BookInequality.lean`), copied word for word. -/
@@ -300,6 +371,61 @@ omit [Fintype V] [DecidableEq V] in
 /-- The statement of `K5_free_of_forest_hubs_thm` (`HubForest.lean`), copied word for word. -/
 theorem K5_free_of_forest_hubs {G : SimpleGraph V} {S : Finset V}
     (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (hubGraph G S).IsAcyclic) :
+    G.CliqueFree 5 := by
+  sorry
+
+/-! ### The statements of version 0.5.0, copied word for word from `CyclicHub.lean` -/
+
+/-- The statement of `hub_peel2_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem hub_peel2 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) : tau G ≤ 2 * nu G := by
+  sorry
+
+/-- The statement of `hub_peel2_erdos_167_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem hub_peel2_erdos_167 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) := by
+  sorry
+
+/-- The statement of `K5_free_of_hub_peel2_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem K5_free_of_hub_peel2 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) :
+    G.CliqueFree 5 := by
+  sorry
+
+/-- The statement of `cmn_forest_hub_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem cmn_forest_hub {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (cmnGraphOn G S).IsAcyclic) :
+    tau G ≤ 2 * nu G := by
+  sorry
+
+/-- The statement of `cmn_forest_hub_erdos_167_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem cmn_forest_hub_erdos_167 {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (cmnGraphOn G S).IsAcyclic) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) := by
+  sorry
+
+/-- The statement of `no_cmn_hub_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem no_cmn_hub {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t)
+    (hno : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ x, ¬ (G.Adj a x ∧ G.Adj b x)) : tau G ≤ 2 * nu G := by
+  sorry
+
+/-- The statement of `no_cmn_hub_erdos_167_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem no_cmn_hub_erdos_167 {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t)
+    (hno : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ x, ¬ (G.Adj a x ∧ G.Adj b x)) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) := by
+  sorry
+
+/-- The statement of `hub_tri_peel_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) : tau G ≤ 2 * nu G := by
+  sorry
+
+/-- The statement of `hub_tri_peel_erdos_167_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem hub_tri_peel_erdos_167 {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) := by
+  sorry
+
+/-- The statement of `K5_free_of_hub_tri_peel_thm` (`CyclicHub.lean`), copied word for word. -/
+theorem K5_free_of_hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) :
     G.CliqueFree 5 := by
   sorry
 

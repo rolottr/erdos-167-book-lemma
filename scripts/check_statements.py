@@ -7,9 +7,11 @@ statement match between Challenge.lean and Solution.lean that a registry makes i
 Four negative controls at the end show that the comparison fails on a changed statement, a missing
 statement, a changed definition and a Solution that differs from the Challenge; three further ones do
 the same for the theorems and the definition added in version 0.2.0, four for version 0.3.0
-(the last one for an `omit ... in` prefix dropped before a compared theorem), and four for version
+(the last one for an `omit ... in` prefix dropped before a compared theorem), four for version
 0.4.0 (a changed statement, a changed definition, a changed statement in the Solution, and a dropped
-`omit ... in` prefix).
+`omit ... in` prefix), and five for version 0.5.0 (a changed statement, a changed field of the
+structure `HubTriPeel`, a changed constructor of the inductive `HubPeel2`, a changed statement in the
+Solution, and a changed definition `cmnGraphOn`).
 """
 import re
 import sys
@@ -26,7 +28,12 @@ BACKING = {"book_inequality": "BookInequality.lean", "book_lemma": "Book.lean",
            "K5_free_of_three_hubs": "ThreeHub.lean",
            "leaf_peel": "HubForest.lean", "leaf_peel_erdos_167": "HubForest.lean",
            "forest_hub": "HubForest.lean", "forest_hub_erdos_167": "HubForest.lean",
-           "K5_free_of_forest_hubs": "HubForest.lean"}
+           "K5_free_of_forest_hubs": "HubForest.lean",
+           "hub_peel2": "CyclicHub.lean", "hub_peel2_erdos_167": "CyclicHub.lean",
+           "K5_free_of_hub_peel2": "CyclicHub.lean", "cmn_forest_hub": "CyclicHub.lean",
+           "cmn_forest_hub_erdos_167": "CyclicHub.lean", "no_cmn_hub": "CyclicHub.lean",
+           "no_cmn_hub_erdos_167": "CyclicHub.lean", "hub_tri_peel": "CyclicHub.lean",
+           "hub_tri_peel_erdos_167": "CyclicHub.lean", "K5_free_of_hub_tri_peel": "CyclicHub.lean"}
 # definition -> source file
 DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pinned.lean",
                "erdos_167": "Pinned.lean",
@@ -37,7 +44,11 @@ DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pin
                "tau": "Book.lean", "nu": "Book.lean", "bookAdj": "Book.lean", "book": "Book.lean",
                "K4book": "Sharp.lean", "HubPair": "TwoHub.lean", "HubTriple": "ThreeHub.lean",
                "LeafPeel": "HubForest.lean", "hubGraphOn": "HubForest.lean",
-               "hubGraph": "HubForest.lean"}
+               "hubGraph": "HubForest.lean",
+               # version 0.5.0: the definitions reached by the statements of CyclicHub.lean
+               "layerEdges": "HubForest.lean", "lam": "HubForest.lean", "lpDeleted": "HubForest.lean",
+               "lpPeeled": "HubForest.lean", "ends": "TwoHub.lean",
+               "HubPeel2": "CyclicHub.lean", "cmnGraphOn": "CyclicHub.lean", "HubTriPeel": "CyclicHub.lean"}
 
 
 def norm(s):
@@ -51,7 +62,7 @@ def strip_docs(text):
 
 def decl(text, name):
     """A definition, structure or abbrev, from its keyword to the next top-level line."""
-    m = re.search(r"(?m)^(?:noncomputable\s+)?(?:def|structure|abbrev)\s+" + re.escape(name) + r"(?![\w.])", text)
+    m = re.search(r"(?m)^(?:noncomputable\s+)?(?:def|structure|abbrev|inductive)\s+" + re.escape(name) + r"(?![\w.])", text)
     assert m, f"definition {name} not found"
     lines = text[m.start():].split("\n")[1:]
     out = []
@@ -87,7 +98,7 @@ def prefix_before(text, decl_pattern):
 def check(challenge_text, solution_text, root=ROOT):
     challenge = strip_docs(challenge_text)
 
-    # 1. the pinned upstream proposition and the twenty project definitions the statements reach:
+    # 1. the pinned upstream declarations and the twenty-eight project definitions the statements reach:
     #    Challenge.lean == source file
     for name, source in DEFINITIONS.items():
         src = strip_docs((root / source).read_text(encoding="utf-8"))
@@ -165,6 +176,20 @@ def main():
         ("a dropped `omit ... in` prefix before K5_free_of_forest_hubs in Challenge.lean (version 0.4.0)", "challenge",
          lambda t: t.replace("omit [Fintype V] [DecidableEq V] in\n/-- The statement of `K5_free_of_forest_hubs_thm`",
                               "/-- The statement of `K5_free_of_forest_hubs_thm`", 1)),
+        ("a changed statement added in 0.5.0 (hub_tri_peel: 2 * nu -> 3 * nu)", "challenge",
+         lambda t: t.replace("theorem hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) : tau G ≤ 2 * nu G := by",
+                             "theorem hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) : tau G ≤ 3 * nu G := by", 1)),
+        ("a changed definition added in 0.5.0 (HubTriPeel: no_cmn and -> or)", "challenge",
+         lambda t: t.replace("¬ (G.Adj w z ∧ G.Adj r z)", "¬ (G.Adj w z ∨ G.Adj r z)", 1)),
+        ("a changed definition added in 0.5.0 (HubPeel2: noTouch and -> or in the constructor)", "challenge",
+         lambda t: t.replace("x ∉ insert w S → y ∉ insert w S → ¬ (G.Adj s x ∨ G.Adj s y))",
+                             "x ∉ insert w S → y ∉ insert w S → ¬ (G.Adj s x ∧ G.Adj s y))", 1)),
+        ("a changed statement added in 0.5.0 (hub_peel2_erdos_167: 2 * k -> 3 * k in Solution)", "solution",
+         lambda t: t.replace(": G.CanBeMadeTriangleFree (2 * k) :=\n  hub_peel2_erdos_167_thm h k hk",
+                             ": G.CanBeMadeTriangleFree (3 * k) :=\n  hub_peel2_erdos_167_thm h k hk", 1)),
+        ("a changed definition added in 0.5.0 (cmnGraphOn: a ≠ b -> a = b)", "challenge",
+         lambda t: t.replace("Adj a b := a ∈ S ∧ b ∈ S ∧ a ≠ b ∧ ∃ x, G.Adj a x ∧ G.Adj b x",
+                             "Adj a b := a ∈ S ∧ b ∈ S ∧ a = b ∧ ∃ x, G.Adj a x ∧ G.Adj b x", 1)),
     ]
     for label, which, mutate in controls:
         c2 = mutate(challenge_text) if which == "challenge" else challenge_text

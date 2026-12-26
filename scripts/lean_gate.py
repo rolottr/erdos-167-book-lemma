@@ -13,7 +13,7 @@ The checks that decide run inside Lean, on the built environment, outside the au
      module that was built (the audited modules, their local imports and the bridge). A declaration added
      without a kernel check (debug.skipKernelTC, addDecl with doCheck := false, ...) fails here. If
      leanchecker is not in the toolchain, the gate fails and says so.
-  3. axiom audit: tools/lean/GateAudit.lean, run with the toolchain's own `lean` and no project directory on
+  3. axiom audit: scripts/lean/GateAudit.lean (next to this script), run with the toolchain's own `lean` and no project directory on
      its import path, loads the built modules as data (their macros, elaborators, commands and initializers
      do not run), walks everything each --theorem and the bridge theorem use, and requires the axioms it
      reaches to be among propext, Classical.choice and Quot.sound (any subset, including none). It does not
@@ -45,7 +45,7 @@ not mean: that the upstream statement
 says what the informal problem says, that the lakefile or toolchain are honest, that an in-tree copy of
 upstream matches the pinned source, or that packages under .lake (Mathlib, the pinned upstream) were
 replayed (they are trusted by their pin; run `leanchecker --fresh MODULE` for a full replay). Those need a
-person, or a fresh-clone check (tools/release_check.py clone).
+person, or a fresh-clone check (a separate check; not part of this script).
 
 Reviewer aid (never part of the gate unless --statement-gate): a text diff of the upstream declaration
 against ours, split at top-level `,` `:` `→`. It is a regex comparison that cannot show that ours implies
@@ -364,7 +364,7 @@ def check_pins(root):
 
 
 def audit(tc, root, modules, theorems, bridge, target, refutes, local_mods, timeout, uses=()):
-    """Run tools/lean/GateAudit.lean out of band. Returns (per-theorem dict, bridge dict or None, error)."""
+    """Run scripts/lean/GateAudit.lean out of band. Returns (per-theorem dict, bridge dict or None, error)."""
     nonce = secrets.token_hex(8)
     cmd = [tc.lean, "--run", AUDIT, "--nonce", nonce, "--path", tc.env.get("LEAN_PATH", ""), "--modules", ",".join(modules),
            "--theorems", ",".join(theorems), "--local", ",".join(local_mods)]

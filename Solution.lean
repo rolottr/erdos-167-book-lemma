@@ -5,25 +5,30 @@ public import Sharp
 public import TwoHub
 public import ThreeHub
 public import HubForest
+public import CyclicHub
 public import StrictBook
 
 /-!
 # Solution: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores, for graphs with
-two vertices meeting every triangle, for three such vertices, and for hub sets that peel off one by one
+two vertices meeting every triangle, for three such vertices, for hub sets that peel off one by one,
+and for hub sets that peel off with the edges between the hubs free
 
-Proves the eighteen theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the twenty-eight theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: `book_inequality_thm` (`BookInequality.lean`), `book_lemma_thm` and
 `book_erdos_167_thm` (`Book.lean`), `K4_sharp_thm` (`Sharp.lean`), `strict_book_lemma_thm`,
 `book_equality_iff_thm` and `strict_book_erdos_167_thm` (`StrictBook.lean`), `two_hub_thm` and
 `two_hub_erdos_167_thm` (`TwoHub.lean`), and `three_hub_thm`, `three_hub_erdos_167_thm`,
-`three_hub_k4_thm` and `K5_free_of_three_hubs_thm` (`ThreeHub.lean`), and `leaf_peel_thm`,
+`three_hub_k4_thm` and `K5_free_of_three_hubs_thm` (`ThreeHub.lean`), `leaf_peel_thm`,
 `leaf_peel_erdos_167_thm`, `forest_hub_thm`, `forest_hub_erdos_167_thm` and
-`K5_free_of_forest_hubs_thm` (`HubForest.lean`), over the definitions of `Pinned.lean`,
-`BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean`, `ThreeHub.lean` and `HubForest.lean`. The
-statements are the same as in `Challenge.lean`, and the definitions they mention are those of the
-files whose text `Challenge.lean` copies. There is no `sorry`, `admit` or `native_decide` in this
-file or in anything it imports, and the eighteen theorems depend only on `propext`,
-`Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks this out of band).
+`K5_free_of_forest_hubs_thm` (`HubForest.lean`), and `hub_peel2_thm`, `hub_peel2_erdos_167_thm`,
+`K5_free_of_hub_peel2_thm`, `cmn_forest_hub_thm`, `cmn_forest_hub_erdos_167_thm`, `no_cmn_hub_thm`,
+`no_cmn_hub_erdos_167_thm`, `hub_tri_peel_thm`, `hub_tri_peel_erdos_167_thm` and
+`K5_free_of_hub_tri_peel_thm` (`CyclicHub.lean`), over the definitions of `Pinned.lean`,
+`BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean`, `ThreeHub.lean`, `HubForest.lean` and
+`CyclicHub.lean`. The statements are the same as in `Challenge.lean`, and the definitions they
+mention are those of the files whose text `Challenge.lean` copies. There is no `sorry`, `admit` or
+`native_decide` in this file or in anything it imports, and the twenty-eight theorems depend only on
+`propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks this out of band).
 -/
 
 @[expose] public section
@@ -145,6 +150,68 @@ theorem K5_free_of_forest_hubs {G : SimpleGraph V} {S : Finset V}
     (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (hubGraph G S).IsAcyclic) :
     G.CliqueFree 5 :=
   K5_free_of_forest_hubs_thm hmeets hacy
+
+/-! ### The theorems of version 0.5.0 -/
+
+/-- Proved from `hub_peel2_thm` (`CyclicHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem hub_peel2 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) : tau G ≤ 2 * nu G :=
+  hub_peel2_thm h
+
+/-- Proved from `hub_peel2_erdos_167_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem hub_peel2_erdos_167 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) :=
+  hub_peel2_erdos_167_thm h k hk
+
+/-- Proved from `K5_free_of_hub_peel2_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem K5_free_of_hub_peel2 {G : SimpleGraph V} {S : Finset V} (h : HubPeel2 G S) :
+    G.CliqueFree 5 :=
+  K5_free_of_hub_peel2_thm h
+
+/-- Proved from `cmn_forest_hub_thm` (`CyclicHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem cmn_forest_hub {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (cmnGraphOn G S).IsAcyclic) :
+    tau G ≤ 2 * nu G :=
+  cmn_forest_hub_thm hS hmeets hacy
+
+/-- Proved from `cmn_forest_hub_erdos_167_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem cmn_forest_hub_erdos_167 {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (cmnGraphOn G S).IsAcyclic) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) :=
+  cmn_forest_hub_erdos_167_thm hS hmeets hacy k hk
+
+/-- Proved from `no_cmn_hub_thm` (`CyclicHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem no_cmn_hub {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t)
+    (hno : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ x, ¬ (G.Adj a x ∧ G.Adj b x)) : tau G ≤ 2 * nu G :=
+  no_cmn_hub_thm hS hmeets hno
+
+/-- Proved from `no_cmn_hub_erdos_167_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem no_cmn_hub_erdos_167 {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t)
+    (hno : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∀ x, ¬ (G.Adj a x ∧ G.Adj b x)) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) :=
+  no_cmn_hub_erdos_167_thm hS hmeets hno k hk
+
+/-- Proved from `hub_tri_peel_thm` (`CyclicHub.lean`); the statement is that of `Challenge.lean`. -/
+theorem hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) :
+    tau G ≤ 2 * nu G :=
+  hub_tri_peel_thm h
+
+/-- Proved from `hub_tri_peel_erdos_167_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem hub_tri_peel_erdos_167 {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) : G.CanBeMadeTriangleFree (2 * k) :=
+  hub_tri_peel_erdos_167_thm h k hk
+
+/-- Proved from `K5_free_of_hub_tri_peel_thm` (`CyclicHub.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem K5_free_of_hub_tri_peel {G : SimpleGraph V} {w j r : V} (h : HubTriPeel G w j r) :
+    G.CliqueFree 5 :=
+  K5_free_of_hub_tri_peel_thm h
 
 end Book167
 

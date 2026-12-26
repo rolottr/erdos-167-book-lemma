@@ -1,7 +1,4 @@
-Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two
-Vertices Meeting Every Triangle, for Graphs with Three Such Vertices One of Which Forms No
-Diamond with Either of the Other Two, and for Graphs with a Set of Such Vertices Whose Hub Graph
-Has No Cycle (Lean 4)
+Erdős Problem #167 — Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two or Three Vertices Meeting Every Triangle, and for Hub Sets Whose Hub Graph or Common-Neighbour Graph Has No Cycle or That Peel off With the Edges Between the Hubs Free (Lean 4)
 Copyright 2026 Nicolas Fernando Martini
 
 Original code and Lean 4 proofs in this repository are licensed under the
@@ -37,4 +34,6 @@ Graphs and Combinatorics 6 (1990) 373–380, as posed in Erdős Problem #167
 Proof credit: the step of the proof in `HubForest.lean` at which a hub is peeled adapts the leaf
 rule of Lemma 5.1 of V. Jandhyala, *Tuza's conjecture for graphs with an independent set meeting
 every triangle* (Hexagon preprint hexagon:2612.03499v1, CC BY 4.0); for an independent hub set the
-Forest Theorem is its Theorem 1.5. No text of the preprint or of its repository is included here.
+Forest Theorem is its Theorem 1.5. The step of the proof in `CyclicHub.lean` is the same rule, with
+the hypothesis that the hub peeled is adjacent to no other hub replaced by one on the edges in a
+triangle with it. No text of the preprint or of its repository is included here.

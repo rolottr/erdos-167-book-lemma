@@ -18,24 +18,24 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== elaborating Challenge.lean (exactly 18 deliberate sorry warnings, nothing else)"
+echo "== elaborating Challenge.lean (exactly 28 deliberate sorry warnings, nothing else)"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 cat "$tmp/challenge.log"
 [ "$rc" -eq 0 ] || { echo "FAIL: Challenge.lean did not elaborate (exit $rc)"; exit 1; }
 n_sorry="$(grep -cE "declaration uses .sorry." "$tmp/challenge.log" || true)"
-[ "$n_sorry" -eq 18 ] || { echo "FAIL: expected 18 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
+[ "$n_sorry" -eq 28 ] || { echo "FAIL: expected 28 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
 if grep -E "error|warning" "$tmp/challenge.log" | grep -Ev "declaration uses .sorry." | grep -q .; then
   echo "FAIL: unexpected diagnostics in Challenge.lean"
   exit 1
 fi
-echo "PASS: Challenge.lean elaborates with exactly the 18 statement holes"
+echo "PASS: Challenge.lean elaborates with exactly the 28 statement holes"
 
 echo "== building the proof modules and Solution (single-threaded)"
-LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Pinned BookCore BookInequality Book Sharp TwoHub ThreeHub HubForest StrictBook
+LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Pinned BookCore BookInequality Book Sharp TwoHub ThreeHub HubForest CyclicHub StrictBook
 LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build Solution
 
-echo "== running Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of the 18 public and 18 backing theorems)"
+echo "== running Lean 4 gate (source scan, build, pinned packages, leanchecker kernel replay, out-of-band axiom audit of the 28 public and 28 backing theorems)"
 python3 -B scripts/lean_gate.py \
   --root "$PWD" \
   --module Pinned \
@@ -46,6 +46,7 @@ python3 -B scripts/lean_gate.py \
   --module TwoHub \
   --module ThreeHub \
   --module HubForest \
+  --module CyclicHub \
   --module StrictBook \
   --module Solution \
   --theorem Book167.book_inequality \
@@ -84,5 +85,25 @@ python3 -B scripts/lean_gate.py \
   --theorem Book167.forest_hub_thm \
   --theorem Book167.forest_hub_erdos_167_thm \
   --theorem Book167.K5_free_of_forest_hubs_thm \
+  --theorem Book167.hub_peel2 \
+  --theorem Book167.hub_peel2_erdos_167 \
+  --theorem Book167.K5_free_of_hub_peel2 \
+  --theorem Book167.cmn_forest_hub \
+  --theorem Book167.cmn_forest_hub_erdos_167 \
+  --theorem Book167.no_cmn_hub \
+  --theorem Book167.no_cmn_hub_erdos_167 \
+  --theorem Book167.hub_tri_peel \
+  --theorem Book167.hub_tri_peel_erdos_167 \
+  --theorem Book167.K5_free_of_hub_tri_peel \
+  --theorem Book167.hub_peel2_thm \
+  --theorem Book167.hub_peel2_erdos_167_thm \
+  --theorem Book167.K5_free_of_hub_peel2_thm \
+  --theorem Book167.cmn_forest_hub_thm \
+  --theorem Book167.cmn_forest_hub_erdos_167_thm \
+  --theorem Book167.no_cmn_hub_thm \
+  --theorem Book167.no_cmn_hub_erdos_167_thm \
+  --theorem Book167.hub_tri_peel_thm \
+  --theorem Book167.hub_tri_peel_erdos_167_thm \
+  --theorem Book167.K5_free_of_hub_tri_peel_thm \
 
 echo "RESULT: PASS"

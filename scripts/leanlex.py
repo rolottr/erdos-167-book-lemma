@@ -16,7 +16,7 @@ start a string. It handles:
 An unterminated comment or string blanks the rest of the file, which can only make a scan stricter elsewhere
 (the gate also builds the file, and Lean rejects unterminated comments and strings).
 
-  python3 tools/leanlex.py FILE.lean     # print the blanked source, for debugging
+  python3 scripts/leanlex.py FILE.lean  # print the blanked source, for debugging
 """
 import re
 import sys

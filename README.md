@@ -1,16 +1,27 @@
-# Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two Vertices Meeting Every Triangle, with Three Such Vertices One of Which Forms No Diamond with Either of the Other Two, and with a Set of Such Vertices Whose Hub Graph Has No Cycle in Lean 4
+# Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two or Three Vertices Meeting Every Triangle, and for Hub Sets Whose Hub Graph or Common-Neighbour Graph Has No Cycle or That Peel off With the Edges Between the Hubs Free, in Lean 4
 
-**Version 0.4.0** (Lean and Mathlib `v4.37.0`, Lean's module system; eighteen theorems are stated in
-`Challenge.lean` and proved in `Solution.lean` for registry comparison). It extends version 0.3.1, a
-metadata-only update of version 0.3.0 with the same Lean files, by the Leaf-Peel Theorem, the Forest
-Theorem for hub sets of any size whose *hub graph* has no cycle, the upstream-shape forms of both,
-and the K5-freeness of that class; the thirteen theorem statements of version 0.3.0 are unchanged
-and its eight proof files are byte-identical.
+**Version 0.5.0** (Lean and Mathlib `v4.37.0`, Lean's module system; twenty-eight theorems are stated
+in `Challenge.lean` and proved in `Solution.lean` for registry comparison). It extends version 0.4.0
+by ten theorems on hub sets that peel off one by one *with the edges between the hubs free*
+(`CyclicHub.lean`): Tuza's inequality along an *elimination order with hub edges free*, in which the
+hub peeled may be adjacent to any number of the hubs left (`hub_peel2`), its upstream shape and the
+K5-freeness of that class; the Common-Neighbour Forest Theorem, for hub sets of any size whose
+*common-neighbour graph* has no cycle (`cmn_forest_hub`), with its upstream shape; its case that no
+two hubs have a common neighbour (`no_cmn_hub`), with its upstream shape, a special case of that
+theorem and of the Forest Theorem in which no hub is adjacent to two others; and the
+Hub-Triangle-Peel Theorem for three vertices `w`, `j`, `r` meeting every
+triangle when no vertex outside the triple is adjacent to both `w` and `r` (`hub_tri_peel`), with its
+upstream shape and the K5-freeness of that class. The eighteen theorem statements of version 0.4.0
+are unchanged in `Challenge.lean` and `Solution.lean`, and its nine proof files are byte-identical.
+Version 0.4.0 extended version 0.3.1 by the Leaf-Peel Theorem, the Forest Theorem for hub sets of any
+size whose *hub graph* has no cycle, the upstream-shape forms of both and the K5-freeness of that
+class.
 
-Done: the eighteen theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
+Done: the twenty-eight theorems are checked by Lean's kernel, `leanchecker` replay, an out-of-band axiom
 audit, `lake comparator` and two second kernels (`./verify.sh` ends in `RESULT: PASS`). A model
 family other than the one that wrote the Lean code (Gemini Neon (High)) has checked the statements
-and the proofs of every version that added theorems (0.1.0, 0.2.0, 0.3.0 and 0.4.0). For the four theorems
+and the proofs of the versions 0.1.0 to 0.5.0; **the corrections made after the reviews of version
+0.5.0 have not been reviewed again, and no human has reviewed any version.** For the four theorems
 of version 0.1.0, a proof-blind statement
 check of the Lean statements against the upstream file returned `MATCH / NON-VACUOUS (4/4)` on
 24 December 2026, and a cross-family blind review of the Lean proofs found no mathematical or kernel
@@ -18,7 +29,7 @@ objection. For all nine theorems of version 0.2.0, a proof-blind statement check
 `MATCH / NON-VACUOUS (9/9)` on 25 December 2026, and a cross-family blind adversarial review of the
 Lean proofs, the Gate-0 packet and the kernel and comparator evidence found no mathematical or kernel
 objection; these nine statements and proofs carried forward unchanged into versions 0.2.1, 0.3.0,
-0.3.1 and 0.4.0.
+0.3.1, 0.4.0 and 0.5.0.
 For all thirteen theorems of version 0.3.0, a proof-blind statement check returned
 `MATCH / NON-VACUOUS (13/13)` on 25 December 2026, and a cross-family blind adversarial review of the
 Lean proofs, the Gate-0 packet (re-executed read-only, with the same `stdout_sha256`) and the kernel
@@ -27,17 +38,38 @@ For all eighteen theorems of version 0.4.0, a proof-blind statement check return
 `MATCH / NON-VACUOUS (18/18)` on 25 December 2026, and a cross-family blind adversarial review of the
 Lean proofs, the Gate-0 packet (re-executed read-only, with the same `stdout_sha256`) and the kernel
 and comparator evidence found no mathematical or kernel objection to any of the eighteen theorems.
+For all twenty-eight theorems of version 0.5.0, a proof-blind statement check returned
+`MATCH / NON-VACUOUS (28/28)` on 26 December 2026, and a cross-family blind adversarial review of the
+Lean proofs, the Gate-0 packet (re-executed read-only, with all fourteen planted faults of its
+self-test as it then was checked one by one) and the kernel and comparator evidence found no
+mathematical or kernel objection to any of the twenty-eight theorems. These two reviews refuted five
+claims of the prose (the scope of `no_cmn_hub`, described as leaving the edges between the hubs
+arbitrary; the common-neighbour graph of the 4-cycle of hubs, described as empty; the first step on
+`strict_witness_8`; the count of hub edges in the two steps on the `K₄` on the hubs; and an equality
+case claimed for `three_k4_hub_triangle`) and found that the verifier of the companion packet printed
+a wall-clock value into its hashed output, so that two executions of it disagreed, and never ran the
+construction of its reading B; that four private paths stood in this file; and that
+`formalization.yaml` was stale in several places.
 The objections of these reviews concerned the citations, the prose, the docstrings and the metadata
 of this file, of `formalization.yaml`, of the module overviews and of the companion note and, for
 version 0.4.0, one planted fault of the self-test of the companion packet; they are corrected
 (those to version 0.1.0 in version 0.2.0, those to version 0.2.0 in version 0.2.1,
-those to versions 0.2.1 and 0.3.0 in version 0.3.0, and those to version 0.4.0 in this version,
-except two minor comments that would change `HubForest.lean` or `verify.sh`), and the corrected
-text has not been reviewed again (see **AI involvement**). The mathematical proof of the Book
+those to versions 0.2.1 and 0.3.0 in version 0.3.0, and those to versions 0.4.0 and 0.5.0 in the
+present text, except two minor comments that would change `HubForest.lean` or `verify.sh`), and the
+corrected text has not been reviewed again (see **AI involvement**). The mathematical proof of the Book
 Inequality comes from the first blind review.
 
-**Not done: a further review of the corrections made after the reviews of version 0.4.0, and review
-by a human.** The reviews of version 0.4.0 asked for corrections of the prose and the metadata of
+**Not done: a further review of the corrections made after the reviews of version 0.4.0 and of
+version 0.5.0, and review by a human.** The corrections of version 0.5.0 are made in the present
+text, without any change to a Lean statement, a proof or `comparator.json`: in the Lean files only
+docstrings changed (those of `Challenge.lean` and `CyclicHub.lean`); the verifier of the companion
+packet no longer prints a wall-clock value, now runs the construction of its reading B, and has one
+planted fault for each refuted claim; the mechanical checks (`lake build`, `verify.sh`, `lake
+comparator`, the two second kernels) were run again on this exact tree; the Lean files, their
+docstrings removed, are identical to the reviewed tree; and this package was searched again for
+private paths: the four of this file that the blind review found, and four more in the docstrings
+of `scripts/lean_gate.py` and `scripts/leanlex.py`, replaced by the package's own paths (the code
+of those two scripts is unchanged). The reviews of version 0.4.0 asked for corrections of the prose and the metadata of
 this file and of `formalization.yaml` and for the repair of the planted fault; they are made in this
 version, without any change to a Lean statement, a proof or `comparator.json`, and have not been
 reviewed again. Two minor comments, on a module docstring of `HubForest.lean` and on `verify.sh`,
@@ -51,13 +83,15 @@ satisfies `τ(G) ≤ 2 ν(G)`, where `ν(G)` is the maximum number of pairwise e
 and `τ(G)` the minimum size of a set of edges meeting every triangle. The conjecture is **open**
 and is **not** claimed here, nor is its `K₅`-free case (Question 12.4 of Gupta's 2026 preprint).
 
-This repository proves in Lean 4 Tuza's inequality for four classes of instances: the books
+This repository proves in Lean 4 Tuza's inequality for five classes of instances: the books
 over triangle-free cores; the graphs in which two vertices meet every triangle, a class that
 contains them; the graphs in which three vertices meet every triangle and one of them forms no
-*diamond* with either of the other two (`HubTriple`), a class that contains the second; and the
+*diamond* with either of the other two (`HubTriple`), a class that contains the second; the
 graphs with a set of at least two vertices meeting every triangle whose *hub graph* has no cycle, a
 class that contains the second and that overlaps the third without containing it or being contained
-in it. A *book*
+in it; and the graphs with a set of at least two vertices meeting every triangle that peel off one
+by one with the edges between the hubs free, a class that contains the fourth and overlaps the
+third without containing it or being contained in it. A *book*
 `B(C)` over a graph `C` with at least one edge consists of two adjacent hubs `u`, `v`, all the
 spokes from `u` and `v` to the vertices of `C`, and the edges of `C`. In `HubTriple G u v w` a
 vertex `u` *forms a diamond with a vertex `v`* if some edge `xy` of `G` with `x`, `y` adjacent to
@@ -68,7 +102,8 @@ diamonds of `u` with other vertices, nor a `K₄` containing `u`, `v` and `w` (n
 `{v, w}` is subject to the condition). Version 0.2.0 added the strict form of the Book Lemma, its
 equality case, and a theorem for every graph in which two vertices meet every triangle. Version
 0.3.0 adds the Three-Hub Theorem, which contains the Two-Hub Theorem. Version 0.4.0 adds the
-Leaf-Peel Theorem and the Forest Theorem, which contains the Two-Hub Theorem:
+Leaf-Peel Theorem and the Forest Theorem, which contains the Two-Hub Theorem. Version 0.5.0 adds
+the ten theorems of the last six rows:
 
 | Theorem | Statement |
 |---|---|
@@ -90,13 +125,24 @@ Leaf-Peel Theorem and the Forest Theorem, which contains the Two-Hub Theorem:
 | `Book167.forest_hub` | **Forest Theorem.** For every graph `G` with a set `S` of at least two vertices that meets every triangle and whose *hub graph* `hubGraph G S` has no cycle (two hubs are adjacent in it when `G` has the edge between them, or when an edge of `G` outside `S` has both ends adjacent to both), `tau G ≤ 2 * nu G` |
 | `Book167.forest_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
 | `Book167.K5_free_of_forest_hubs` | every graph, on a finite or an infinite vertex type, with a set `S` of vertices of any size that meets every triangle and whose hub graph `hubGraph G S` has no cycle is `K₅`-free; unlike `forest_hub`, stated without `2 ≤ S.card` and without a finiteness hypothesis on the vertex type |
+| `Book167.hub_peel2` | **Elimination orders with hub edges free.** For every graph `G` with a set `S` of hubs that peel off one by one as follows (`HubPeel2 G S`): either `S = {a, b}` and `a`, `b` meet every triangle; or `S = insert w S'` and a hub `w` is peeled with a partner `j ∈ S'`, every triangle meets `w` or a hub of `S'`, no edge of `G` outside `S` lying in a triangle with `w` has both ends adjacent to a hub of `S'` other than `j`, and, when `w` and such a hub are adjacent, no such edge touches that hub at all; the hub `w` may be adjacent to any number of the hubs of `S'`. Then `tau G ≤ 2 * nu G` |
+| `Book167.hub_peel2_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.K5_free_of_hub_peel2` | every graph with an elimination order with hub edges free is `K₅`-free |
+| `Book167.cmn_forest_hub` | **Common-Neighbour Forest Theorem.** For every graph `G` with a set `S` of at least two vertices that meets every triangle and whose *common-neighbour graph* `cmnGraphOn G S` has no cycle (two distinct hubs are adjacent in it when some vertex is adjacent to both, a hub or not), `tau G ≤ 2 * nu G` |
+| `Book167.cmn_forest_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.no_cmn_hub` | **No common neighbours.** For every graph `G` with a set `S` of at least two vertices that meets every triangle such that no two of them have a common neighbour (a hub counts: no hub is adjacent to two others), `tau G ≤ 2 * nu G`. A special case of `cmn_forest_hub` and of the Forest Theorem `forest_hub`: under this hypothesis the hub graph `G[S]` has maximum degree at most 1 and no cycle |
+| `Book167.no_cmn_hub_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.hub_tri_peel` | **Hub-Triangle-Peel Theorem.** For every graph `G` with three distinct vertices `w`, `j`, `r` that meet every triangle and such that no vertex outside the triple is adjacent to both `w` and `r` (`HubTriPeel G w j r`; the hub edge `w r` may exist, and `w` and `j`, or `j` and `r`, may lie in 4-cliques or share edges), `tau G ≤ 2 * nu G` |
+| `Book167.hub_tri_peel_erdos_167` | the same in the shape of the upstream statement: if every triangle packing of such a `G` has at most `k` members, `G` can be made triangle-free by deleting at most `2 * k` edges |
+| `Book167.K5_free_of_hub_tri_peel` | every graph with three vertices as in `hub_tri_peel` is `K₅`-free |
 
 **Author:** Nicolas Fernando Martini ([@rolottr](https://github.com/rolottr))
 
 The book `B(C)` over a non-empty triangle-free core is `K₅`-free (its largest clique is `{u, v}`
-plus an edge of `C`), so the Book Lemma gives instances of the `K₅`-free case; so do the other three
+plus an edge of `C`), so the Book Lemma gives instances of the `K₅`-free case; so do the other four
 classes (every graph with two vertices meeting every triangle is `K₅`-free, so is every graph with
-a hub triple, and so is every graph with a hub set whose hub graph has no cycle). These instances
+a hub triple, so is every graph with a hub set whose hub graph has no cycle, and so is every graph
+with an elimination order with hub edges free, which comprises the other two readings). These instances
 are not all new, and the overlaps are stated here first. Books
 over triangle-free cores with at most six vertices are covered by the `t = 1` template inequality
 that Proposition 7.1 of Gupta's preprint verifies by computer (for every graph on six vertices other
@@ -191,6 +237,97 @@ hubs, and still no independent set of vertices meeting every triangle. Replacing
 by its `k`-fold blow-up gives chromatic number 5 and maximum degree `6 + 11 * k`; the packet checks
 `k = 1, 2, 3` (maximum degree 17, 28, 39), the chromatic numbers and maximum degrees exactly.
 
+**Hub sets that peel off with the edges between the hubs free (version 0.5.0).** An *elimination
+order with hub edges free* of a hub set `S` (`HubPeel2 G S`, `CyclicHub.lean`) is defined
+inductively. Either `S = {a, b}` and the two hubs meet every triangle (the Two-Hub Theorem); or
+`S = insert w S'`, a hub `w` is *peeled* with a *partner* `j ∈ S'`, every triangle meets `w` or a hub
+of `S'`, and for no hub `s` of `S'` other than `j` does an edge of `G` outside `S` that lies in a
+triangle with `w` (both ends adjacent to `w`) have both ends adjacent to `s`, or — when `w` and `s`
+are adjacent — touch `s` at all; the rest of the order is an elimination order with hub edges free
+of `S'` in the graph of the step of version 0.4.0 (`G` without a largest matching `N` of the layer
+of `w` and without the spokes from `w` to the ends of `N`). The elimination order of version 0.4.0
+asked in addition that `w` be adjacent to no hub of `S'` but `j`. That hypothesis served for one
+triangle only: the triangle `{w, z, s}` through a spoke `w z` that the construction drops, with `s`
+a hub other than the partner. Here that triangle is excluded directly: if `w` and `s` are adjacent,
+no edge in a triangle with `w` touches `s`, so no end of `N` is adjacent to `s`
+(`not_adj_of_noTouch`). Everything else is the construction of version 0.4.0 (the leaf rule of
+Jandhyala's Lemma 5.1 with the case of the hub edge). So the hub graph of `S` may have any cycles
+made of hub edges whose end hubs' triangles keep apart, and for every graph with such an order
+`tau G ≤ 2 * nu G` (`hub_peel2`), the upstream statement holds on it, and every such graph is `K₅`-free
+(`K5_free_of_hub_peel2`). Three readings of the hypothesis are given.
+
+* Every elimination order of version 0.4.0 is one with hub edges free, since in it `w` is adjacent
+  to no hub left but `j`. So the class of the Forest Theorem, and with it those of the Two-Hub and
+  the Leaf-Peel Theorem, is contained in the new class.
+* **Common-Neighbour Forest Theorem** (`cmn_forest_hub`). The *common-neighbour graph*
+  `cmnGraphOn G S` of a hub set `S` is the graph on the vertices of `G` in which two distinct hubs
+  are adjacent when some vertex is adjacent to both (a hub or not); the vertices outside `S` are
+  isolated, and a hub edge as such is not an edge of it: what makes an edge is a common neighbour,
+  and a hub adjacent to two hubs is one (in a `K₄` on the hubs every two hubs are adjacent in both
+  graphs). If `S` has at least two vertices,
+  meets every triangle and its common-neighbour graph has no cycle, then `S` has an elimination
+  order with hub edges free: a hub with at most one neighbour in that graph is peeled with that
+  neighbour as partner (`SimpleGraph.IsAcyclic.exists_adj_subsingleton`), and any other hub shares
+  no neighbour with it, so neither condition of the step can fail. The case that no two hubs have
+  a common neighbour is stated apart (`no_cmn_hub`). It is a special case, not an enlargement: a hub
+  adjacent to two others would be a common neighbour of them, so no hub is, the hub graph `G[S]` has
+  maximum degree at most 1 and no cycle, and the same hub set satisfies the Forest Theorem.
+* **Hub-Triangle-Peel Theorem** (`hub_tri_peel`, `HubTriPeel G w j r`). Three distinct vertices
+  `w`, `j`, `r` meet every triangle and no vertex outside the triple is adjacent to both `w` and
+  `r`: `w` is peeled with partner `j`, and `j`, `r` are left. The hub edge `w r` may exist, and `w`
+  and `j`, or `j` and `r`, may lie in 4-cliques or share edges. Whenever the hub graph of the triple
+  is a cycle (the three pairs adjacent in it), neither the Leaf-Peel Theorem, which forbids the hub
+  edge `w r`, nor the Three-Hub Theorem, which forbids the overlaps with `j` when both occur,
+  reaches the graph through this triple.
+
+The verifier of the companion packet computes the following examples exactly. `two_k4_hub_edge`
+(seven vertices) is a hub triangle `{0, 1, 2}` of hub edges with a `K₄` on `{0, 1}` and a `K₄` on
+`{1, 2}`: 9 triangles, `(τ, ν) = (4, 3)`, no two vertices meet every triangle, and
+`HubTriPeel G 0 1 2` holds: the step has the hub edge `0 2` to the hub that is not the partner.
+`hub_c4_fans` (twelve vertices) is four hubs joined in a cycle by hub edges, each with a private
+triangle: the hubs `0` and `2` have the hubs `1` and `3` as common neighbours, and `1` and `3` have
+`0` and `2`, so the common-neighbour graph of the hub set consists of the two edges `0 2` and `1 3`
+(a forest, not the empty graph) while its hub graph is the 4-cycle; `cmn_forest_hub` reaches the
+graph through this hub set, `no_cmn_hub` does not, and `(τ, ν) = (4, 4)`. `k4_hub_clique_fans`
+(twelve vertices) is a `K₄` on four hubs, each with a private triangle: the common-neighbour graph
+of the hub set is the `K₄` (every two hubs share the other two), so neither reading reaches it, and
+the explicit order that peels `0` with partner `1`, then `1` with partner `2`, does; `(τ, ν) = (6, 5)`,
+and the two steps have two and one hub edges to hubs that are not the partner (`0 2` and `0 3`,
+then `1 3`). `three_k4_hub_triangle` (nine vertices) is a hub triangle of hub edges with a `K₄` on
+each of its three pairs: every two hubs share an edge, so neither reading reaches it, and the order
+on `{0, 1, 2, 3}` that peels `0` with partner `2`, then `2` with partner `1`, does; `(τ, ν) = (6, 4)`,
+which is not an equality case (`6 < 8`). These four graphs are also reached by version 0.4.0
+through other hub sets (for `two_k4_hub_edge` the set `{1, 3, 5}`, whose hub graph is a path); what
+the new orders add on them is that the hub sets one thinks of first — the hub triangle, the four
+hubs — can be used.
+
+**The class is strictly larger than those of versions 0.2.0 to 0.4.0 together.** `strict_witness_8`
+(eight vertices, 16 edges) is two `K₄`'s sharing a triangle (on `{1, 3, 4, 5}` and on
+`{3, 4, 5, 6}`), the triangle `{0, 2, 7}`, `2` joined to `4` and `6`, and `7` joined to `5` and `6`:
+11 triangles, `(τ, ν) = (5, 4)`, `τ_v = 3`. It is `K₅`-free; no
+two vertices meet every triangle, no hub triple of version 0.3.0 and no independent set of
+vertices (of any size) meets every triangle, so neither the Three-Hub Theorem nor any result of
+Jandhyala's preprint reaches it; all 117 hub sets meeting every triangle have a cyclic hub
+graph, so the Forest Theorem does not; and no hub set has an acyclic common-neighbour graph and no
+triple satisfies the Hub-Triangle-Peel Theorem. The hub set `{0, 4, 5, 6}` (hub graph: the edge
+`0 6` and the triangle `4 5 6`) has the elimination order with hub edges free that peels `0` with
+partner `6`, then `6` with partner `4`, leaving `4`, `5`. In the first step the layer of `0` is the
+edge `2 7`, which touches the hubs `4` and `5` (`2` is adjacent to `4`, `7` to `5`) and the partner
+`6`, which is adjacent to both ends; no hub but the partner is adjacent to both ends, and `0` is
+adjacent to no hub but the partner, so both conditions of the step hold. In the second step `6` is
+adjacent to the hub `5`, and its layer off `{4, 5}` is empty. The
+construction gives a cover of 6 edges. It was found by a random search on eight vertices and
+minimized by deleting edges; no graph on at most seven vertices is reached by the new theorems and
+not by version 0.4.0 (below).
+
+The packet also names a seven-vertex graph that shows that a weaker hypothesis does not suffice
+(`overlap_counterexample`): if the condition on the hubs other than the partner were only that no
+edge outside the hub set has both ends adjacent to `w` and to that hub (the overlap graph of the
+hubs being a forest, with ends anywhere), the construction fails — on that graph, with the hubs
+`{0, 1, 3}` and the order peeling `0` with partner `3`, the hub `1` is adjacent to `0` and touches
+the edge `4 5` of the layer of `0`, and the triangle `{0, 1, 4}` is left unmet. Hence the second
+condition of the step (`noTouch`).
+
 **Where the Three-Hub Theorem stops.** It does not cover all `K₅`-free graphs with three vertices
 meeting every triangle, and whether Tuza's inequality holds for every such graph is open. The
 packet's exhaustive enumeration of all 2,097,152 labelled graphs on seven vertices finds 86,145
@@ -224,6 +361,32 @@ class, the Three-Hub class and the class of the Forest Theorem: 34,308 contain `
 labelled graphs on seven vertices that contain a `K₅`), and 13,440 are `K₅`-free with three, but no
 two, vertices meeting every triangle. On at most six vertices the three classes coincide.
 
+**Where the new theorems stop, and how the classes are related.** The new class (the graphs with an
+elimination order with hub edges free) contains the class of the Forest Theorem, hence those of the
+Two-Hub and the Leaf-Peel Theorem. It neither contains the class of the Three-Hub Theorem nor is
+contained in it. A graph of the Three-Hub class need not have an elimination order with hub edges
+free: in the seven-vertex graph above in which all 62 hub sets meeting every triangle have a cyclic
+hub graph, the hub triples of version 0.3.0 are `(u; v, w) = (0; 2, 3)` and `(1; 2, 3)` with `u`
+adjacent to both other hubs, and no order with hub edges free exists on any of its hub sets: none
+of the 21,780 labelled graphs on seven vertices that the Three-Hub Theorem reaches and the Two-Hub
+and the Forest Theorem do not has one. Conversely, on seven vertices the Hub-Triangle-Peel Theorem
+reaches 1,717,464 of the 1,963,651 labelled graphs with a triangle (in 1,072,009 of them the hub
+edge `w r` exists, the case the Leaf-Peel Theorem excludes) and the Common-Neighbour Forest Theorem
+1,864,443, and 50,925 elimination orders of version 0.4.0 were run as orders with hub edges free,
+without a failure. But no labelled graph on at most seven vertices is reached by the new theorems
+and not by version 0.4.0: for the 13,440 `K₅`-free graphs on seven vertices that version 0.4.0 does
+not reach, and for the 21,780 above, a search over every hub set meeting every triangle, every
+order and every largest matching of each layer (the exact hypothesis of `hub_peel2`) found no
+order; the 49,080 graphs that version 0.4.0 reaches and the two readings do not are reached by the
+new theorem too, all but the 21,780 above: the rest through the base case and the orders of version
+0.4.0. The strict enlargement is first seen on eight vertices (`strict_witness_8`). In each of the
+1,085,089 steps that the packet's construction ran on seven vertices with a hub edge from the hub
+peeled to a hub that is not the partner, the hub-edge triangle that the elimination order of
+version 0.4.0 excluded was met by the cover of the graph left. The new theorems do not cover all
+`K₅`-free graphs with three vertices meeting every triangle: 47,748 labelled graphs on seven
+vertices with a triangle are reached by nothing in this repository, and whether Tuza's inequality
+holds for every such graph is open.
+
 ## The problem and the definitions
 
 In [`FormalConjectures/ErdosProblems/167.lean`](https://github.com/google-deepmind/formal-conjectures/blob/92123779a5974d3bdd8e5b662b8e9f1fad8d816c/FormalConjectures/ErdosProblems/167.lean)
@@ -247,7 +410,7 @@ theorem erdos_167 : ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph 
 definition here, not a theorem: it is open and nothing in this repository proves it.
 
 The project definitions (`BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean`,
-`ThreeHub.lean`, `HubForest.lean`) are:
+`ThreeHub.lean`, `HubForest.lean`, `CyclicHub.lean`) are:
 
 * `Is2Matching G M`: `M` is a set of edges of `G` in which every vertex has degree at most `2`.
 * `Even2Matching G M`: a 2-matching whose edge set is the disjoint union of two matchings. A
@@ -272,6 +435,10 @@ The project definitions (`BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lea
   not in `T` has both ends adjacent to `a` and both ends adjacent to `b`; vertices outside `S` are
   isolated. `hubGraph G S` is `hubGraphOn G S S` (the shared edges are then outside `S`).
   `hubGraphOn` with `T ≠ S` occurs in the induction of the proof only.
+* `HubPeel2 G S` (version 0.5.0): an *elimination order with hub edges free* of the hub set `S`, defined inductively. Either `S = {a, b}` and the two hubs meet every triangle; or `S = insert w S'`, the hub `w` is peeled with a partner `j ∈ S'`, every triangle meets `w` or a hub of `S'`, no edge of `G` with both ends outside `S` and adjacent to `w` has both ends adjacent to a hub of `S'` other than `j` (`noShared`), and when `w` and such a hub `s` are adjacent no edge of `G` with both ends outside `S` and adjacent to `w` has an end adjacent to `s` (`noTouch`); `N` is a largest matching of the layer of `w`, and `HubPeel2 (lpPeeled G w N) S'`. `HubPeel` of version 0.4.0 has the first condition and, instead of the second, that `w` be adjacent to no hub of `S'` but `j`.
+* `layerEdges G w S`, `lam G w S`, `lpDeleted w N`, `lpPeeled G w N` and `ends R` (version 0.4.0, reached by the statements of `HubPeel2`): the layer of `w` off `S`, the largest size of a matching in it, the deleted edges, the peeled graph, and the ends of a set of edges, as under **Elimination orders** below.
+* `cmnGraphOn G S` (version 0.5.0): the *common-neighbour graph* of the hubs `S`, a graph on `V` in which two distinct vertices `a`, `b` of `S` are adjacent when some vertex is adjacent to both `a` and `b`; vertices outside `S` are isolated.
+* `HubTriPeel G w j r` (version 0.5.0): `w`, `j`, `r` are distinct, every triangle contains one of them, and no vertex `z` other than `w`, `j`, `r` is adjacent to both `w` and `r`.
 
 Conventions. All numbers are natural numbers and `-` is truncated subtraction, so `2 * beta G - 1`
 is the ordinary difference because a graph with an edge has `beta G ≥ 1`, and `2 * k - 1` is the
@@ -295,30 +462,43 @@ vertex type is finite. In `LeafPeel G w j r` the edge `w j` may exist and the la
 `j` may share edges; no spoke is assumed to exist. `forest_hub` assumes `2 ≤ S.card`; the vertices
 of `S` may be adjacent, the hub graph is a graph on `V` in which the vertices outside `S` are
 isolated, and it is not assumed that `S` has an elimination order (the proof constructs one).
+`hub_peel2` is stated for a given elimination order with hub edges free, without `2 ≤ S.card` (two
+hubs are the base case); `cmn_forest_hub` and `no_cmn_hub` assume `2 ≤ S.card`, and for
+`no_cmn_hub` the common-neighbour graph is empty, so its acyclicity is not a hypothesis;
+`hub_tri_peel` assumes nothing about the edges between `w`, `j` and `r`. The condition of `HubTriPeel`
+is stronger than the pair of conditions of `LeafPeel` (no vertex outside the triple adjacent to both
+`w` and `r` implies both that no edge outside `{j, r}` has both ends adjacent to both and that no
+such edge has an end adjacent to `r`), but it allows the hub edge `w r`, which `LeafPeel` forbids:
+neither class contains the other.
 `K5_free_of_forest_hubs` is stated without `2 ≤ S.card` and without the hypothesis that the vertex
 type is finite.
 
 ## What is Lean 4 kernel-verified
 
-All 11 local modules (`Pinned`, `BookCore`, `BookInequality`, `Book`, `Sharp`, `TwoHub`, `ThreeHub`,
-`HubForest`, `StrictBook`, `Challenge`, `Solution`) compile under Lean `v4.37.0` / Mathlib `v4.37.0`
-with zero warnings other than the eighteen `declaration uses 'sorry'` warnings of `Challenge.lean`.
-The nine proof modules and `Solution` (ten modules in all) pass `leanchecker` kernel replay, and
-the eighteen public theorems and their eighteen backing theorems
+All 12 local modules (`Pinned`, `BookCore`, `BookInequality`, `Book`, `Sharp`, `TwoHub`, `ThreeHub`,
+`HubForest`, `CyclicHub`, `StrictBook`, `Challenge`, `Solution`) compile under Lean `v4.37.0` /
+Mathlib `v4.37.0` with zero warnings other than the twenty-eight `declaration uses 'sorry'` warnings
+of `Challenge.lean`. The ten proof modules and `Solution` (eleven modules in all) pass `leanchecker`
+kernel replay, and the twenty-eight public theorems and their twenty-eight backing theorems
 `book_inequality_thm`, `book_lemma_thm`, `book_erdos_167_thm`, `K4_sharp_thm`, `strict_book_lemma_thm`,
 `book_equality_iff_thm`, `strict_book_erdos_167_thm`, `two_hub_thm`, `two_hub_erdos_167_thm`,
 `three_hub_thm`, `three_hub_erdos_167_thm`, `three_hub_k4_thm`, `K5_free_of_three_hubs_thm`,
 `leaf_peel_thm`, `leaf_peel_erdos_167_thm`, `forest_hub_thm`, `forest_hub_erdos_167_thm`,
-`K5_free_of_forest_hubs_thm` depend
+`K5_free_of_forest_hubs_thm`, `hub_peel2_thm`, `hub_peel2_erdos_167_thm`, `K5_free_of_hub_peel2_thm`,
+`cmn_forest_hub_thm`, `cmn_forest_hub_erdos_167_thm`, `no_cmn_hub_thm`, `no_cmn_hub_erdos_167_thm`,
+`hub_tri_peel_thm`, `hub_tri_peel_erdos_167_thm` and `K5_free_of_hub_tri_peel_thm` depend
 only on `propext`, `Classical.choice` and `Quot.sound` (out-of-band audit, `scripts/lean_gate.py`).
 There is no `sorry`, `admit`, `native_decide` or `axiom` in `Solution.lean` or in anything it
 imports. The only `set_option` in the proof files is `maxRecDepth 8000` for the two finite checks on
-`K₄`; `HubForest.lean` has none. Against the published versions 0.3.0 and 0.3.1, the eight proof files
+`K₄`; `HubForest.lean` and `CyclicHub.lean` have none. Against the published versions 0.3.0 and 0.3.1, the eight proof files
 `Pinned.lean`, `BookCore.lean`, `BookInequality.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean`,
 `ThreeHub.lean` and `StrictBook.lean` are byte-identical, and the thirteen theorem statements of
 version 0.3.0 are unchanged in `Challenge.lean` and in `Solution.lean`.
-Version 0.4.0 adds `HubForest.lean` and extends `Challenge.lean`, `Solution.lean`, `comparator.json`,
-`verify.sh`, `lakefile.toml` and `scripts/check_statements.py`.
+Version 0.4.0 added `HubForest.lean` and extended `Challenge.lean`, `Solution.lean`, `comparator.json`,
+`verify.sh`, `lakefile.toml` and `scripts/check_statements.py`. Version 0.5.0 adds `CyclicHub.lean`
+and extends the same six files; against the published version 0.4.0 (`02a63082`) the nine proof
+files `Pinned.lean` to `StrictBook.lean` are byte-identical, and the eighteen theorem statements of
+version 0.4.0 are unchanged in `Challenge.lean` and in `Solution.lean`.
 
 ### Proof overview
 
@@ -491,6 +671,47 @@ Version 0.4.0 adds `HubForest.lean` and extends `Challenge.lean`, `Solution.lean
   three hubs (otherwise three of its vertices lie outside the hub set and form a triangle avoiding
   it), and three hubs of a clique are pairwise adjacent in the hub graph, through hub edges; the
   leaf lemma gives a vertex adjacent to at most one of the others. Contradiction.
+* **Elimination orders with hub edges free (`CyclicHub.lean`, `hubPeel2_cover_le`, `hub_peel2_thm`).**
+  `HubPeel2 G S` is `HubPeel G S` of version 0.4.0 with the hypothesis that the hub peeled `w` is
+  adjacent to no hub left but the partner `j` dropped, and with the hypothesis on the other hubs
+  `s` split in two: no edge `xy` with `x, y ∉ insert w S` and both ends adjacent to `w` has both ends
+  adjacent to `s` (`noShared`, as before), and when `w` and `s` are adjacent no such edge has an end
+  adjacent to `s` (`noTouch`). The cover at a step is that of version 0.4.0: `X'`, the kept spokes
+  and `Y`; `coverMeets2` is `coverMeets` of `HubForest.lean` with the two hypotheses on the other
+  hubs replaced by these two, and differs from it in one step of the proof. For a triangle `{w, z, p}`
+  through a dropped spoke `wz` (`z ∈ O`) with `p` a hub other than `j`, version 0.4.0 used that `w`
+  and `p` are not adjacent; here `z` is an end of `N`, hence lies on an edge of the layer of `w`, and
+  a hub adjacent to `w` is touched by no such edge, so `z` is not adjacent to `p`
+  (`not_adj_of_noTouch`). In the other place where the old hypotheses served (a triangle through an
+  edge of `N` with a hub other than `j`), `noShared` is used as before. The count `|X| ≤ 2 * k` is that
+  of version 0.4.0. An elimination order of version 0.4.0 is one with hub edges free
+  (`hub_peel2_of_hub_peel_thm`).
+* **Common-Neighbour Forest Theorem (`hubPeel2_of_isAcyclic_cmn`, `cmn_forest_hub_thm`,
+  `no_cmn_hub_thm`).** If the common-neighbour graph `cmnGraphOn G S` of the hubs has no cycle, then
+  by induction on the number of hubs `S` has an elimination order with hub edges free: with more
+  than two hubs, a hub `w` with at most one neighbour `j` in the common-neighbour graph of the hubs
+  is peeled (`SimpleGraph.IsAcyclic.exists_adj_subsingleton`, as for the Forest Theorem, here on the
+  common-neighbour graph of the hubs left, which has no cycle since it is a subgraph of that of
+  `S`); for a hub `s` other than `j` there is no vertex adjacent to `w` and to `s`, so a violation
+  of `noShared` or of `noTouch` would exhibit one. The hubs left meet every triangle of the peeled
+  graph (`lpPeeled_meets`) and the common-neighbour graph of the hubs left in it has no cycle. No
+  condition on the hubs peeled before is needed, unlike in the induction of the Forest Theorem. If
+  no two hubs have a common neighbour, the common-neighbour graph has no edge, and no hub is
+  adjacent to two others (a hub adjacent to two hubs would be a common neighbour of them): the hub
+  graph has maximum degree at most 1, so `no_cmn_hub_thm` is also a special case of the Forest
+  Theorem.
+* **Hub-Triangle-Peel Theorem (`hubPeel2_of_hubTriPeel`, `hub_tri_peel_thm`).** For a triple
+  `HubTriPeel G w j r`, `w` is peeled with partner `j` and `j`, `r` are left: for the hub `r`, a
+  violation of `noShared` or of `noTouch` would exhibit a vertex outside the triple adjacent to both
+  `w` and `r`.
+* **K5-freeness of the new class (`K5_free_of_hub_peel2_thm`).** By induction on the elimination
+  order, as for the forest class, with `three_of_cliqueFive` for the count of the hubs in a 5-clique.
+  At a step, a 5-clique `K` has at least three vertices among the hubs, so at least two among the
+  hubs left, and one of them, `s`, is not the partner. If an edge of `K` were deleted at the step,
+  it would be an edge `a b` of `N`, whose ends lie outside the hub set and are adjacent to `s`,
+  against `noShared`; or a spoke `w z` with `w ∈ K`, and `z`, an end of `N`, would be adjacent to
+  `s`, which is adjacent to `w`, against `noTouch` (`not_adj_of_noTouch`). So `K` is a 5-clique of
+  the peeled graph, and none exists there.
 * **Strict Book Lemma (`StrictBook.lean`, `strict_book_lemma_thm`).** A *general cover* of `book C`
   (`genCover`) consists of `u`-spokes at a set `Su` of core vertices, `v`-spokes at a separate set
   `Sv` of core vertices, some core edges `F`, and an optional extra edge set `E0` (empty or
@@ -576,8 +797,8 @@ Version 0.4.0 adds `HubForest.lean` and extends `Challenge.lean`, `Solution.lean
   and deletes the peeled hub; here the hub stays, which adds the case of the hub edge (`Y` is then
   a set of spokes from `j`, not `D`) and requires the two hypotheses that exclude the triangles
   through the other hubs. For an independent hub set `S` the hub graph `hubGraph G S` has no hub
-  edge and is that overlap graph, and `forest_hub` is Theorem 1.5 of the preprint. What this
-  version adds to Theorem 1.5 is that the hub set need not be independent; the examples above have
+  edge and is that overlap graph, and `forest_hub` is Theorem 1.5 of the preprint. What
+  version 0.4.0 added to Theorem 1.5 is that the hub set need not be independent; the examples above have
   no independent set of vertices meeting every triangle. The leaf lemma
   (`SimpleGraph.IsAcyclic.exists_adj_subsingleton`) and the induction (`hubPeel_of_isAcyclic`)
   play the role of the preprint's proof of Theorem 1.5 (a graph without cycles has a vertex of
@@ -585,6 +806,23 @@ Version 0.4.0 adds `HubForest.lean` and extends `Challenge.lean`, `Solution.lean
   repository of the preprint covers its Theorem 1.1 and Corollary 1.2, not Theorem 1.5; nothing of
   it is imported, and the Lean text here was written here. Whether the extension to hub sets that
   need not be independent is new is not established.
+* The **ten theorems of version 0.5.0** are from the sixth round (26 December 2026, GLM 5.4): the
+  observation that the hypothesis on the adjacency of the hub peeled serves for one triangle only,
+  the elimination orders with hub edges free, the common-neighbour graph, the triple `HubTriPeel`,
+  the K5-freeness of the class, and the Lean proofs in `CyclicHub.lean`. The construction at a step
+  is that of `HubForest.lean`, hence the leaf rule of Jandhyala's Lemma 5.1 with the case of the hub
+  edge; `coverMeets2` and the step case of `hubPeel2_cover_le` were generated from the two proof
+  terms of `HubForest.lean` by a script that makes five replacements, each of which must occur
+  exactly once, and the
+  rest of the module was written in that round. The first version of the hypothesis (only the
+  condition on the edges with both ends adjacent to the other hub, with ends anywhere) was refuted
+  by the census of the labelled graphs on seven vertices before any Lean was written for it
+  (`overlap_counterexample`); the second condition of the step is what that counterexample asks for.
+  For an *independent* hub set whose common-neighbour graph has no cycle the Common-Neighbour
+  Forest Theorem is a consequence of Theorem 1.5 of the preprint (the overlap graph of the layers
+  is then a subgraph of the common-neighbour graph); what it adds is that the hub set need not be
+  independent and that hub edges between hubs without common neighbours are free. Whether any of
+  this is new is not established.
 * For a hub pair `u`, `v` that is **not adjacent**, `{u, v}` is an independent set of two vertices
   meeting every triangle. That case of `two_hub` is due to earlier work. Tuza's inequality for every
   graph with an independent set of at most four vertices meeting every triangle is Corollary 1.2 of
@@ -635,7 +873,8 @@ Version 0.4.0 adds `HubForest.lean` and extends `Challenge.lean`, `Solution.lean
 `erdos_167` (Tuza's conjecture) and its `K₅`-free case (Gupta, Question 12.4) remain open. The
 theorems of this repository concern books, graphs with two vertices meeting every triangle,
 graphs with three vertices meeting every triangle and one of them forming no diamond with either
-of the other two, and graphs with a hub set whose hub graph has no cycle:
+of the other two, graphs with a hub set whose hub graph has no cycle, and graphs with a hub set
+that peels off with the edges between the hubs free:
 
 * The Book Lemma is a statement about one book. A general `K₅`-free graph does not decompose into
   edge-disjoint books; for an edge `uv` of a `K₅`-free graph the common neighbourhood
@@ -653,25 +892,39 @@ of the other two, and graphs with a hub set whose hub graph has no cycle:
   hub set with an acyclic hub graph), it does not contain the Three-Hub Theorem, and nothing is
   claimed for graphs without such a hub set. For an independent hub set it is Theorem 1.5 of
   Jandhyala's preprint.
+* The theorems of version 0.5.0 are statements about graphs with an elimination order with hub
+  edges free, about graphs with a hub set whose common-neighbour graph has no cycle, and about
+  graphs with a triple `w`, `j`, `r` as in `hub_tri_peel`. The class of the elimination orders with
+  hub edges free contains that of the Forest Theorem and does not contain that of the Three-Hub
+  Theorem, nor the reverse; nothing is claimed for graphs without such an order, hub set or triple.
+  A hub triangle of which every two hubs share an edge (three `K₄`'s around a triangle, the packet's
+  `three_k4_hub_triangle`) is reached by none of the three readings of version 0.5.0 through that
+  triple (the graph is reached through a hub set of four vertices). On at most seven vertices no
+  labelled graph is reached by the theorems of version 0.5.0 and not by those of version 0.4.0.
 * The finite checks of the companion research packets (all triangle-free cores with at most 7
   vertices; all graphs with a hub pair and a triangle with at most 7 vertices; for version
   0.3.0, all graphs with a hub triple and a triangle with at most 6 vertices, the labelled graphs on
   7 vertices, and the triangle-set census of 7 vertices; for version 0.4.0, every hub set of every
   labelled graph with a triangle on at most 6 vertices, every labelled graph on 7 vertices, and the
-  labelled graphs on 7 vertices in which `{0, 1, 2}` meets every triangle) are evidence for the
-  statements before the formalization, not part of the verified results, and are not in this
-  repository.
+  labelled graphs on 7 vertices in which `{0, 1, 2}` meets every triangle; for version 0.5.0, the
+  orders of version 0.4.0 on at most 5 vertices and on 6 vertices in part, both readings and the
+  construction on the graphs on at most 6 vertices and on the 7-vertex family in part, every
+  `K₅`-free graph on at most 6 vertices reached by nothing else, and on 7 vertices a census of the
+  labelled graphs by the classes they belong to, with a search of all elimination orders with hub
+  edges free, over all largest matchings, for the `K₅`-free graphs reached by nothing else) are
+  evidence for the statements before the formalization, not part of the verified results, and are
+  not in this repository.
 * The independent checks were made by AI models of a family other than the one that wrote the
-  Lean code, as text and evidence reviews; they are not Lean proofs, and the corrections made
-  after the checks of version 0.4.0 have not been checked again. No human expert has reviewed the
-  Lean source of any version.
+  Lean code, as text and evidence reviews; they are not Lean proofs, they cover versions 0.1.0 to
+  0.5.0, and the corrections made after the checks of versions 0.4.0 and 0.5.0 have not been checked
+  again. No human expert has reviewed the Lean source of any version.
 * That the results are new beyond the overlaps listed under **Provenance** (Gupta's finite check,
   Aparna Lakshmanan–Bujtás–Tuza, Puleo, Jandhyala) is not established: the search was not a full
   literature search.
 
 ## Prior work
 
-Prior-work search on **24 and 25 December 2026**. The bibliographic data and registry records
+Prior-work searches on **24, 25 and 26 December 2026**. The bibliographic data and registry records
 below were checked on **25 December 2026** against Crossref, arXiv, DataCite, Zenodo, preprint-server
 pages, GitHub and the Palomar Registry (listed neutrally; no correctness claim is made about
 third-party preprints, and none of these repositories was checked by us):
@@ -771,7 +1024,17 @@ formal-conjectures file, issues and pull requests, the Palomar Registry, GitHub,
 for a proof or a Lean 4 formalization of Tuza's inequality for hub sets that need not be
 independent; it found none, and the general web search could not be run in that pass. The source
 that comes nearest is the preprint of Jandhyala, whose hub sets are independent. This too was not a
-full literature search.
+full literature search. For version 0.5.0 a further search was made on 26 December 2026 (00:19 UTC;
+a search script, erdosproblems.com, erdosproblems.ai, erdosproblemaday.com,
+erdosledger.com, the formal-conjectures file, issues and pull requests, the Palomar Registry, GitHub
+and arXiv) for a proof or a Lean 4 formalization of Tuza's inequality for hub sets with an
+elimination order in which the hub peeled may be adjacent to the other hubs, for a condition
+stated through the common-neighbour graph of a hub set, or for three vertices `w`, `j`, `r` as in
+`hub_tri_peel`; it found none (the sources and the reading are recorded outside this repository),
+and the web-search hook that the script runs could
+not be run in that pass (the built-in web search of that day returned the preprint of Jandhyala,
+the classes of Tuza, Krivelevich, Aparna Lakshmanan–Bujtás–Tuza and the bounded-degree results, and
+nothing on hub sets that need not be independent).
 
 ## How to verify
 
@@ -786,29 +1049,25 @@ Mathlib `v4.37.0` = `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`) and Python 3:
 and runs:
 
 1. `python3 -I -B scripts/check_statements.py` — `Challenge.lean` copies the upstream proposition,
-   the two upstream definitions and the twenty project definitions (twenty-three definitions in
-   all) word for word from the project files, and the eighteen statements are identical in
-   `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems (with fifteen negative
+   the two upstream definitions and the twenty-eight project definitions (thirty-one definitions
+   in all) word for word from the project files, and the twenty-eight statements are identical in
+   `Challenge.lean`, `Solution.lean` and the backing `*_thm` theorems (with twenty negative
    controls).
-2. `lake env lean Challenge.lean` — exactly eighteen `declaration uses 'sorry'` warnings and no
-   other diagnostic.
-3. `lake build Pinned BookCore BookInequality Book Sharp TwoHub ThreeHub HubForest StrictBook` and
-   `lake build Solution`.
+2. `lake env lean Challenge.lean` — exactly twenty-eight `declaration uses 'sorry'` warnings and
+   no other diagnostic.
+3. `lake build Pinned BookCore BookInequality Book Sharp TwoHub ThreeHub HubForest CyclicHub StrictBook`
+   and `lake build Solution`.
 4. `python3 scripts/lean_gate.py` — source scan, build, pinned-package check, `leanchecker`
-   kernel replay of the nine proof modules and `Solution` (ten modules), and the out-of-band
-   axiom audit of the thirty-six theorems.
+   kernel replay of the ten proof modules and `Solution` (eleven modules), and the out-of-band
+   axiom audit of the fifty-six theorems.
 
-It ends with `RESULT: PASS`. For registry comparison, `comparator.json` names the eighteen public
-theorems (`lake comparator --config comparator.json`). On 25 December 2026, on a fresh build, all
-of the following passed: `verify.sh` (`RESULT: PASS`), `lake comparator` ("Your
+It ends with `RESULT: PASS`. For registry comparison, `comparator.json` names the twenty-eight
+public theorems (`lake comparator --config comparator.json`). On 26 December 2026, on the exact
+committed tree, all of the following passed: `verify.sh` (`RESULT: PASS`), `lake comparator` ("Your
 solution is okay!"), and a second-kernel dry run (Lean export of both modules with the compared
 theorems: `con-ron --verified` accepts every declaration of the `Solution` export and declines the
 `Challenge` export for its use of `sorryAx`; `nanoda` accepts the `Solution` export under strict
-axioms and rejects the `Challenge` export). They ran on a tree whose `.lean` files,
-`comparator.json`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `verify.sh` and
-`scripts/` are byte-identical to those of this version; this version differs from it in `README.md`,
-`formalization.yaml`, `CITATION.cff` and the preflight workflow only, which none of these steps
-reads.
+axioms and rejects the `Challenge` export). The logs are kept outside this repository.
 
 GitHub Actions CI (`.github/workflows/verify.yml`) runs `bash verify.sh` on every push, tag and
 pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mechanical preflight.
@@ -955,6 +1214,24 @@ pull request. `.github/workflows/palomar-preflight.yml` runs the registry's mech
   0.3.1), and this file and `formalization.yaml` were linked to version 0.3.1, from which this
   version descends and whose Lean files are those of version 0.3.0. The corrected text, the
   repaired self-test and these metadata edits have not been reviewed again.
+- **Elimination orders with hub edges free, Common-Neighbour Forest Theorem, Hub-Triangle-Peel
+  Theorem, the K5-freeness of both classes and the inclusion of the Forest Theorem's class; Lean 4
+  formalization of `CyclicHub.lean`; extension of `Challenge.lean` / `Solution.lean`,
+  `comparator.json`, `verify.sh` and `check_statements.py`; the companion research packet with its
+  verifier, census scripts and note; the text of this file and of `formalization.yaml` for version
+  0.5.0:** GLM 5.4 (version 0.5.0, 26 December 2026), the model family that wrote the Lean proofs
+  of versions 0.2.0 to 0.4.0. Checked by the mechanical gate, the textual identity check in
+  `verify.sh`, `lake comparator` and the two second kernels, and by the planted-fault self-test of
+  the packet's verifier; reviewed on 26 December 2026 by another model family (Gemini Neon (High)),
+  in a proof-blind statement check (`MATCH / NON-VACUOUS (28/28)`) and in a cross-family blind
+  adversarial review, with no objection to any Lean statement or proof and with objections to five
+  claims of the prose, to the verifier of the packet, to four private paths in this file and to the
+  metadata, all corrected in the present text, each refuted claim being now a planted fault of the
+  self-test; **the corrected text has not been reviewed again, and it has not been reviewed by a
+  human.**
+  The packet's census refuted the first form of the hypothesis of the step before any Lean was
+  written for it (a seven-vertex counterexample, `overlap_counterexample`), and the second
+  condition of the step is the repair.
 - **Human review and publication:** pending. No human expert has reviewed the Lean source.
 
 ## Citation
