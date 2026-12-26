@@ -4,22 +4,25 @@ public import Book
 public import Sharp
 public import TwoHub
 public import ThreeHub
+public import HubForest
 public import StrictBook
 
 /-!
 # Solution: Erdős Problem #167 — Tuza's inequality for books over triangle-free cores, for graphs with
-two vertices meeting every triangle, and for three such vertices
+two vertices meeting every triangle, for three such vertices, and for hub sets that peel off one by one
 
-Proves the thirteen theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
+Proves the eighteen theorems stated in `Challenge.lean`. Each proof applies a backing theorem of the
 project to its arguments: `book_inequality_thm` (`BookInequality.lean`), `book_lemma_thm` and
 `book_erdos_167_thm` (`Book.lean`), `K4_sharp_thm` (`Sharp.lean`), `strict_book_lemma_thm`,
 `book_equality_iff_thm` and `strict_book_erdos_167_thm` (`StrictBook.lean`), `two_hub_thm` and
 `two_hub_erdos_167_thm` (`TwoHub.lean`), and `three_hub_thm`, `three_hub_erdos_167_thm`,
-`three_hub_k4_thm` and `K5_free_of_three_hubs_thm` (`ThreeHub.lean`), over the definitions of
-`Pinned.lean`, `BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean` and `ThreeHub.lean`. The
+`three_hub_k4_thm` and `K5_free_of_three_hubs_thm` (`ThreeHub.lean`), and `leaf_peel_thm`,
+`leaf_peel_erdos_167_thm`, `forest_hub_thm`, `forest_hub_erdos_167_thm` and
+`K5_free_of_forest_hubs_thm` (`HubForest.lean`), over the definitions of `Pinned.lean`,
+`BookCore.lean`, `Book.lean`, `Sharp.lean`, `TwoHub.lean`, `ThreeHub.lean` and `HubForest.lean`. The
 statements are the same as in `Challenge.lean`, and the definitions they mention are those of the
 files whose text `Challenge.lean` copies. There is no `sorry`, `admit` or `native_decide` in this
-file or in anything it imports, and the thirteen theorems depend only on `propext`,
+file or in anything it imports, and the eighteen theorems depend only on `propext`,
 `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks this out of band).
 -/
 
@@ -109,6 +112,39 @@ omit [Fintype V] in
 theorem K5_free_of_three_hubs {G : SimpleGraph V} {u v w : V} (hp : HubTriple G u v w) :
     G.CliqueFree 5 :=
   K5_free_of_three_hubs_thm hp
+
+/-- Proved from `leaf_peel_thm` (`HubForest.lean`); the statement is that of `Challenge.lean`. -/
+theorem leaf_peel {G : SimpleGraph V} {w j r : V} (h : LeafPeel G w j r) : tau G ≤ 2 * nu G :=
+  leaf_peel_thm h
+
+/-- Proved from `leaf_peel_erdos_167_thm` (`HubForest.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem leaf_peel_erdos_167 {G : SimpleGraph V} {w j r : V} (h : LeafPeel G w j r) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) :
+    G.CanBeMadeTriangleFree (2 * k) :=
+  leaf_peel_erdos_167_thm h k hk
+
+/-- Proved from `forest_hub_thm` (`HubForest.lean`); the statement is that of `Challenge.lean`. -/
+theorem forest_hub {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (hubGraph G S).IsAcyclic) :
+    tau G ≤ 2 * nu G :=
+  forest_hub_thm hS hmeets hacy
+
+/-- Proved from `forest_hub_erdos_167_thm` (`HubForest.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem forest_hub_erdos_167 {G : SimpleGraph V} {S : Finset V} (hS : 2 ≤ S.card)
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (hubGraph G S).IsAcyclic) (k : ℕ)
+    (hk : ∀ T, G.IsTrianglePacking T → T.card ≤ k) :
+    G.CanBeMadeTriangleFree (2 * k) :=
+  forest_hub_erdos_167_thm hS hmeets hacy k hk
+
+omit [Fintype V] [DecidableEq V] in
+/-- Proved from `K5_free_of_forest_hubs_thm` (`HubForest.lean`); the statement is that of
+`Challenge.lean`. -/
+theorem K5_free_of_forest_hubs {G : SimpleGraph V} {S : Finset V}
+    (hmeets : ∀ t, IsTriangle G t → ∃ s ∈ S, s ∈ t) (hacy : (hubGraph G S).IsAcyclic) :
+    G.CliqueFree 5 :=
+  K5_free_of_forest_hubs_thm hmeets hacy
 
 end Book167
 

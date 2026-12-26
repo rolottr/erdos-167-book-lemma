@@ -14,7 +14,12 @@
     "Book167.three_hub",
     "Book167.three_hub_erdos_167",
     "Book167.three_hub_k4",
-    "Book167.K5_free_of_three_hubs"
+    "Book167.K5_free_of_three_hubs",
+    "Book167.leaf_peel",
+    "Book167.leaf_peel_erdos_167",
+    "Book167.forest_hub",
+    "Book167.forest_hub_erdos_167",
+    "Book167.K5_free_of_forest_hubs"
   ],
   "permitted_axioms": [
     "propext",

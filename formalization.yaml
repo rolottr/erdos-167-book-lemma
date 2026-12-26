@@ -2,17 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two Vertices Meeting Every Triangle, and for Graphs with Three Such Vertices One of Which Forms No Diamond with Either of the Other Two in Lean 4 (Erdős Problem #167)"
+  name: "Tuza's Inequality for Books over Triangle-Free Cores, for Graphs with Two Vertices Meeting Every Triangle, with Three Such Vertices One of Which Forms No Diamond with Either of the Other Two, and with a Set of Such Vertices Whose Hub Graph Has No Cycle in Lean 4 (Erdős Problem #167)"
   description: >-
     Erdős Problem #167 is Tuza's conjecture that every graph G satisfies tau(G) <= 2 nu(G), where
     nu(G) is the maximum number of pairwise edge-disjoint triangles and tau(G) the minimum size of
     a set of edges meeting every triangle; in Lean the statement is Erdos167.erdos_167, the
     proposition of FormalConjectures/ErdosProblems/167.lean of google-deepmind/formal-conjectures
     at commit 92123779a5974d3bdd8e5b662b8e9f1fad8d816c, taken word for word. The conjecture is
-    open and is not claimed. This entry proves Tuza's inequality on three nested classes of
+    open and is not claimed. This entry proves Tuza's inequality on four classes of
     instances: books over triangle-free cores, graphs in which two vertices meet every triangle,
-    and graphs in which three vertices meet every triangle and one of them forms no diamond with
-    either of the other two. A book B(C) over a triangle-free graph C with at least one edge
+    graphs in which three vertices meet every triangle and one of them forms no diamond with
+    either of the other two, and graphs with a set of vertices meeting every triangle whose hub
+    graph has no cycle. A book B(C) over a triangle-free graph C with at least one edge
     consists of two adjacent hubs, all spokes from the hubs to the vertices of C, and the edges of
     C. For books it proves the Book Inequality f(G) <= 2 beta(G) - 1 for every finite simple graph
     G with an edge (Book167.book_inequality), where beta(G) is the maximum size of a 2-matching of
@@ -35,18 +36,31 @@ project:
     with v and w distinct and themselves adjacent or not, in which the condition on the edges is
     replaced by the absence of any 4-clique containing u and v but not w, or u and w but not v
     (Book167.three_hub_k4), and that every such graph is K5-free
-    (Book167.K5_free_of_three_hubs). Books and graphs with two vertices or with three vertices of
-    this kind meeting every triangle are K5-free, so these are instances of the K5-free case posed
-    as Question 12.4 in Gupta's 2026 preprint; that case and the conjecture remain open, and the
+    (Book167.K5_free_of_three_hubs). For the graphs with a set S of at least two vertices that
+    meets every triangle and whose hub graph hubGraph G S has no cycle (two vertices of S are
+    adjacent in it when G has the edge between them, or when some edge of G outside S has both
+    ends adjacent to both), a class that contains the graphs with two vertices meeting every
+    triangle and overlaps the preceding class without containing it or being contained in it, it
+    proves the Forest Theorem tau(G) <= 2 nu(G) (Book167.forest_hub) and its upstream shape
+    (Book167.forest_hub_erdos_167); its case of three vertices w, j, r with no edge between w and
+    r in the hub graph is the Leaf-Peel Theorem (Book167.leaf_peel), with its upstream shape
+    (Book167.leaf_peel_erdos_167); and that every such graph is K5-free
+    (Book167.K5_free_of_forest_hubs). Books and graphs with two vertices, with three vertices of
+    this kind, or with a hub set whose hub graph has no cycle, meeting every triangle are
+    K5-free, so these are instances of the K5-free case posed
+    as Question 12.4 in Gupta's 2026 preprint; that case and the conjecture remain open, the
     Three-Hub Theorem does not cover every K5-free graph with three vertices meeting every
-    triangle. Parts of these results overlap with earlier work, and novelty beyond those overlaps
+    triangle, and neither does the Forest Theorem. Parts of these results overlap with earlier work, and novelty beyond those overlaps
     is not established. Books over triangle-free cores with at most six vertices are covered by
     the t = 1 template inequality verified by computer in Proposition 7.1 of Gupta's preprint, and
     books over bipartite cores by the theorem of Aparna Lakshmanan, Bujtás and Tuza (2012) for
     4-colourable graphs. For two non-adjacent vertices the Two-Hub Theorem is the case |S| = 2 of
     Corollary 1.2 of the preprint of Jandhyala (hexagon:2612.03499v1), and for three independent
     vertices the Three-Hub Theorem is its case |S| = 3; with all spokes present these are the
-    cases k = 2 and k = 3 of Theorem 1.9 of Puleo (2017). The Book Inequality is related to the
+    cases k = 2 and k = 3 of Theorem 1.9 of Puleo (2017). For an independent set S the hub graph
+    is the overlap graph of the layers of that preprint, so the Forest Theorem is then its Theorem
+    1.5, and the step of the proof of the Forest Theorem adapts its Lemma 5.1 (a leaf rule); what
+    the Forest Theorem adds is that S need not be independent. The Book Inequality is related to the
     case t = 1 at R = F of the template inequality of Gupta's Lemma 6.3 but has a different
     packing parameter: beta(G) is a maximum over 2-matchings using all edges of G, whereas p(R)
     counts only the triangles whose third edge lies in R. It does not imply that inequality, not
@@ -148,6 +162,28 @@ sources:
       construction, and hubTriple_of_hubPair and two_hub_of_three_hub for the containment of the
       Two-Hub Theorem). The Lean file also contains the upstream shape of Theorem 1, which the
       packet does not state separately.
+  - title: "K5-free Tuza, round 5: the Forest-Peel Theorems (packet of 25 December 2026)"
+    authors:
+      - "Nicolas Fernando Martini"
+    type: "other"
+    location: "Sections 1 and 2 (Theorems 1, 2 and 3)"
+    relationship: "formalizes"
+    note: >-
+      An unpublished research packet of 25 December 2026, AI-written; not a publication and not
+      public at the time of writing. Its Section 1 states and its Section 2 proves the Leaf-Peel
+      Theorem: tau <= 2 nu for every graph with three distinct vertices w, j, r meeting every
+      triangle such that w is not adjacent to r and no edge of G outside {j, r} has both ends
+      adjacent to both w and r (Theorem 1); the Forest Theorem: tau <= 2 nu for every graph with a
+      set S of at least two vertices meeting every triangle whose hub graph has no cycle (Theorem
+      2); and that such graphs are K5-free (Theorem 3). Formalized here as HubForest.lean
+      (leaf_peel_thm, leaf_peel_erdos_167_thm, forest_hub_thm, forest_hub_erdos_167_thm,
+      K5_free_of_forest_hubs_thm, with hubPeel_cover_le, coverMeets, lpPeeled_meets,
+      lpPeeled_isTrianglePacking and exists_bound_end for the construction, and
+      hubPeel_of_leafPeel and hubPeel_of_isAcyclic for the readings of the hypotheses). The step
+      of the packet's Section 2.1 is the leaf rule of Lemma 5.1 of the preprint of Jandhyala
+      listed below, adapted to hub sets that need not be independent; see the entry for that
+      preprint with relationship adapts. The Lean file also contains the upstream shapes of
+      Theorems 1 and 2, which the packet does not state separately.
   - title: "Tuza's conjecture for graphs with an independent set meeting every triangle"
     authors:
       - "Vamshi Jandhyala"
@@ -173,6 +209,36 @@ sources:
       uses that the vertices are non-adjacent, so they also cover adjacent vertices, which the
       hypothesis of the preprint excludes. The preprint's own Lean 4 formalisation of its Theorem
       1.1 and Corollary 1.2 is neither imported nor checked here.
+  - title: "Tuza's conjecture for graphs with an independent set meeting every triangle"
+    authors:
+      - "Vamshi Jandhyala"
+    type: "preprint"
+    id: "https://hexagonmath.org/2612.03499v1"
+    location: "Theorem 1.5 (the overlap graph of the layers is a forest); Lemma 5.1 (leaf rule)"
+    relationship: "adapts"
+    license: "CC BY-4.0"
+    author_endorsement: "not-contacted"
+    note: >-
+      The same Hexagon preprint hexagon:2612.03499v1, for its results on hub sets of any size.
+      Its Theorem 1.5 states Tuza's inequality for every graph with an independent set S meeting
+      every triangle whose overlap graph (two vertices of S adjacent when their layers, the graphs
+      induced by their neighbourhoods outside S, share an edge) is a forest. For an independent
+      set S the hub graph of Book167.forest_hub (HubForest.lean) has no hub edge and is that
+      overlap graph, so Book167.forest_hub restricted to independent S is that theorem and is due
+      to the preprint. Its Lemma 5.1 is a leaf rule: a vertex of S adjacent to at most one vertex
+      of the overlap graph is deleted together with a largest matching of its layer, and the
+      inequality for the smaller graph gives the inequality for the whole graph. The step of the
+      proof of Book167.forest_hub adapts that lemma: the matching of the layer, the set of its
+      edges not met through the neighbour, the choice of one end of each such edge, the argument
+      that such an end exists and the resulting bound are those of Lemma 5.1. The adaptation is
+      that the peeled hub is not deleted, since the hub set is not assumed independent; this adds
+      the case of the hub edge and two hypotheses that exclude the triangles through the other
+      hubs. What Book167.forest_hub proves beyond Theorem 1.5 is that S need not be independent;
+      whether that extension is new is not established. No Lean text is taken from the preprint or
+      from its repository: the Lean package of the preprint formalizes its Theorem 1.1 and
+      Corollary 1.2, not its Theorem 1.5, and is neither imported nor checked here. The page of
+      the preprint marks the text as primarily AI-generated and as not checked by any human; it
+      is listed neutrally and we make no correctness claim about it.
   - title: "Maximal k-edge-colorable subgraphs, Vizing's theorem, and Tuza's conjecture"
     authors:
       - "Gregory J. Puleo"
@@ -197,7 +263,7 @@ sources:
     authors:
       - "Nicolas Fernando Martini"
     type: "other"
-    location: "Book.lean (book_cover_le, book_lemma_thm, book_erdos_167_thm, canBeMadeTriangleFree_of_cover), Sharp.lean (K4_sharp_thm), ThreeHub.lean (three_hub_erdos_167_thm), Challenge.lean, Solution.lean, comparator.json, scripts/check_statements.py"
+    location: "Book.lean (book_cover_le, book_lemma_thm, book_erdos_167_thm, canBeMadeTriangleFree_of_cover), Sharp.lean (K4_sharp_thm), StrictBook.lean (book_equality_iff_thm, tau_spec, nu_book_pos), TwoHub.lean (two_hub_erdos_167_thm, book_lemma_of_two_hub), ThreeHub.lean (three_hub_erdos_167_thm), HubForest.lean (leaf_peel_erdos_167_thm, forest_hub_erdos_167_thm), Challenge.lean, Solution.lean, comparator.json, scripts/check_statements.py"
     relationship: "other"
     note: >-
       Not a prior publication: this entry records, as the registry's provenance rules require for
@@ -221,13 +287,26 @@ sources:
       upstream SimpleGraph.CanBeMadeTriangleFree; the definition HubTriple restated in
       Challenge.lean; and the extension of scripts/check_statements.py by four negative controls.
       The statement and the proof of Book167.K5_free_of_three_hubs (K5_free_of_three_hubs_thm)
-      are Theorem 3 of the round-4 packet listed above. No prior proof of the Two-Hub Theorem for
+      are Theorem 3 of the round-4 packet listed above. New to version 0.4.0 and not taken from
+      any source: the statements of Book167.leaf_peel_erdos_167 and Book167.forest_hub_erdos_167
+      in terms of the upstream SimpleGraph.CanBeMadeTriangleFree; the definitions LeafPeel,
+      hubGraphOn and hubGraph of HubForest.lean restated in Challenge.lean; and the extension of
+      scripts/check_statements.py by four further negative controls (eleven to fifteen). The
+      statements and the proofs of Book167.leaf_peel,
+      Book167.forest_hub and Book167.K5_free_of_forest_hubs are Theorems 1, 2 and 3 of the
+      round-5 packet listed above, whose step adapts the preprint of Jandhyala (the entry with
+      relationship adapts). No prior proof of the Two-Hub Theorem for
       adjacent vertices or of the Strict Book Lemma was found in the sources searched on 24 and 25
       December 2026 (erdos problems sites, formal-conjectures issues and pull requests, the
       Palomar Registry, GitHub, arXiv); this was not a full literature search, so novelty beyond
       these sources is not established. No prior proof of the Three-Hub Theorem without an
       independence hypothesis was found in the same sources on 25 December 2026; its case of three
       independent vertices is in the preprint of Jandhyala listed above, and the search was again
+      not a full literature search. No prior proof of Tuza's inequality for hub sets that need not
+      be independent, beyond the independent case of Theorem 1.5 of that preprint, was found in
+      the sources searched on 25 December 2026 at 17:35 UTC (erdosproblems.com,
+      erdosproblems.ai, erdosproblemaday.com, erdosledger.com, formal-conjectures, the Palomar
+      Registry, GitHub, arXiv, Zenodo; the general web search could not be run); this was again
       not a full literature search.
   - title: "Formal Conjectures: FormalConjectures/ErdosProblems/167.lean, variant erdos_167.variants.K4"
     contributors:
@@ -430,11 +509,13 @@ related_formalizations:
     note: >-
       The definitions IsTrianglePacking and CanBeMadeTriangleFree and the proposition erdos_167
       are reproduced word for word in Pinned.lean and Challenge.lean and not imported. The open
-      statement erdos_167 stays open; Book167.book_erdos_167, Book167.two_hub_erdos_167 and
-      Book167.three_hub_erdos_167 are its restrictions, stated with the reproduced definitions,
-      to books over triangle-free cores, to graphs with two vertices meeting every triangle, and
-      to graphs with three vertices meeting every triangle of which one forms no diamond with
-      either of the other two, and Book167.strict_book_erdos_167 strengthens its restriction to
+      statement erdos_167 stays open; Book167.book_erdos_167, Book167.two_hub_erdos_167,
+      Book167.three_hub_erdos_167, Book167.leaf_peel_erdos_167 and Book167.forest_hub_erdos_167
+      are its restrictions, stated with the reproduced definitions,
+      to books over triangle-free cores, to graphs with two vertices meeting every triangle, to
+      graphs with three vertices meeting every triangle of which one forms no diamond with
+      either of the other two, to the graphs of the Leaf-Peel Theorem, and to graphs with a set of
+      vertices meeting every triangle whose hub graph has no cycle; and Book167.strict_book_erdos_167 strengthens its restriction to
       the books over a core with an edge and more than two vertices by one edge (deletion bound
       2 k - 1 instead of 2 k).
   - id: "https://github.com/jvvk/mathematics/tree/tuza-independent-transversal-v2/tuza-independent-transversal"
@@ -444,8 +525,11 @@ related_formalizations:
       tuza-independent-transversal-v2), which the preprint's page describes as formalizing its
       Theorem 1.1 and Corollary 1.2: Tuza's inequality for graphs with an independent set of at
       most four vertices meeting every triangle. That statement contains the non-adjacent case of
-      Book167.two_hub and the case of three independent vertices of Book167.three_hub. Independent
-      of this entry: written by other authors, with a different argument; not imported and not
+      Book167.two_hub and the case of three independent vertices of Book167.three_hub, and its
+      Theorem 1.5 is Book167.forest_hub restricted to independent hub sets; that theorem the
+      package does not formalize. Independent
+      of this entry: written by other authors, with a different argument for the Two-Hub Theorem
+      and the Three-Hub Theorem; not imported and not
       checked by us.
   - id: "https://github.com/sichen-wang/tuza-lean"
     relationship: "independent"
@@ -471,32 +555,40 @@ repository:
 
 status:
   scope: >-
-    Thirteen compared theorems, stated in Challenge.lean and proved in Solution.lean from backing
+    Eighteen compared theorems, stated in Challenge.lean and proved in Solution.lean from backing
     theorems of the project files: Book167.book_inequality (book_inequality_thm,
     BookInequality.lean), Book167.book_lemma and Book167.book_erdos_167 (Book.lean),
     Book167.K4_sharp (Sharp.lean), Book167.strict_book_lemma, Book167.book_equality_iff and
     Book167.strict_book_erdos_167 (StrictBook.lean), Book167.two_hub and
-    Book167.two_hub_erdos_167 (TwoHub.lean), and Book167.three_hub,
+    Book167.two_hub_erdos_167 (TwoHub.lean), Book167.three_hub,
     Book167.three_hub_erdos_167, Book167.three_hub_k4 and Book167.K5_free_of_three_hubs
-    (ThreeHub.lean). Zero sorry in Solution.lean and in every file it imports, zero
-    native_decide, standard axioms only; the 13 sorry in Challenge.lean are the deliberate
+    (ThreeHub.lean), and Book167.leaf_peel, Book167.leaf_peel_erdos_167, Book167.forest_hub,
+    Book167.forest_hub_erdos_167 and Book167.K5_free_of_forest_hubs (HubForest.lean). Zero
+    sorry in Solution.lean and in every file it imports, zero
+    native_decide, standard axioms only; the 18 sorry in Challenge.lean are the deliberate
     statement holes. Further lemmas of the proof files are not part of the Comparator
     configuration. The result is a partial result for one open problem: Tuza's inequality on the
     class of books over triangle-free cores with at least one edge, with the strict constant
     except for the book over a single edge on two vertices (K4); on the class of graphs in which
-    two vertices meet every triangle; and on the class of graphs in which three vertices meet
-    every triangle and one of them forms no diamond with either of the other two, which contains
-    the previous class and consists of K5-free graphs. Book167.strict_book_erdos_167 is a
+    two vertices meet every triangle; on the class of graphs in which three vertices meet every
+    triangle and one of them forms no diamond with either of the other two, which contains
+    the previous class and consists of K5-free graphs; and on the class of graphs with a set of
+    at least two vertices meeting every triangle whose hub graph has no cycle, which contains the
+    class of graphs with two vertices meeting every triangle, consists of K5-free graphs, and
+    neither contains the class of the Three-Hub Theorem nor is contained in it. Book167.strict_book_erdos_167 is a
     strengthening of the upstream statement on its class: a deletion bound of 2 k - 1 edges where
     the conjecture specialized to the same book gives 2 k. The conjecture erdos_167 is not
     proved; its K5-free case (Gupta, Question 12.4) is not proved, not even for all graphs with
     three vertices meeting every triangle; a general K5-free graph does not decompose into
-    edge-disjoint books or into graphs of these two kinds, and no such decomposition or other
+    edge-disjoint books or into graphs of these kinds, and no such decomposition or other
     global step is claimed. For two non-adjacent vertices the Two-Hub Theorem coincides with a
     case of a preprint of Jandhyala and, with all spokes present, of a theorem of Puleo, and for
-    three independent vertices the Three-Hub Theorem coincides with a case of that preprint (see
-    sources); the adjacent cases, the strict and equality statements for books, the Three-Hub
-    Theorem without independence, and all Lean proofs are this entry's own.
+    three independent vertices the Three-Hub Theorem coincides with a case of that preprint; for
+    an independent hub set the Forest Theorem is Theorem 1.5 of that preprint, and the step of
+    its proof adapts the leaf rule, Lemma 5.1, of that preprint (see sources); the adjacent cases,
+    the strict and equality statements for books, the Three-Hub Theorem without independence, the
+    Forest Theorem for hub sets that need not be independent, and all Lean proofs are this
+    entry's own.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -569,6 +661,31 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
+    - declaration: "Book167.leaf_peel"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Book167.leaf_peel_erdos_167"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Book167.forest_hub"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Book167.forest_hub_erdos_167"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Book167.K5_free_of_forest_hubs"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
 
 automation:
   methods:
@@ -581,9 +698,11 @@ automation:
         an earlier packet, in which the same reviewer falsified that packet's max-cut lemma. GLM
         5.4 sessions wrote the cover and packing witnesses of the first round, the strict Book
         Inequality of the second round, the Two-Hub Theorem and the equality case of the third
-        round, the Three-Hub Theorem and the K5-freeness of its class of the fourth round, and the
+        round, the Three-Hub Theorem and the K5-freeness of its class of the fourth round, the
+        Leaf-Peel Theorem, the Forest Theorem and the K5-freeness of its class of the fifth round,
+        and the
         Lean 4 proofs (BookCore.lean, BookInequality.lean, Book.lean, Sharp.lean, TwoHub.lean,
-        StrictBook.lean, ThreeHub.lean), the Challenge/Solution pair, comparator.json and the
+        StrictBook.lean, ThreeHub.lean, HubForest.lean), the Challenge/Solution pair, comparator.json and the
         verification scripts, with lake builds on a shared compute host, leanchecker kernel
         replay, the out-of-band axiom audit (scripts/lean_gate.py with
         scripts/lean/GateAudit.lean) and second-kernel dry runs (con-ron, nanoda). Before the
@@ -593,14 +712,25 @@ automation:
         fourth round on every graph with a triangle, at most 6 vertices and three vertices meeting
         every triangle, and on the graphs on 7 vertices with three, but no two, vertices meeting
         every triangle (one graph per distinct set of triangles), without finding a violation;
-        after it, a separate script counted the labelled graphs on 7 vertices exactly; these
+        after it, a separate script counted the labelled graphs on 7 vertices exactly. Before the
+        formalization of the fifth round, a prototype of the exact integer verifier of its packet
+        ran the construction of the proof on the graphs on at most 6 vertices without finding a
+        violation; the final verifier runs it on every hub set of every labelled graph with a
+        triangle on at most 5 vertices and on the first such hub set of every labelled graph with a
+        triangle on 6 vertices and of every 256th graph of the 7-vertex graphs in which {0, 1, 2}
+        meets every triangle, and was run in addition on every hub set of every labelled graph
+        with a triangle on 6 vertices; census scripts counted the labelled graphs on 7 vertices
+        exactly, and two of their counts were cross-checked by independent methods. These
         checks are evidence for the statements, not part of the verified results. The kernel
-        checks, not the agents, are what the results rest on.
+        checks, not the agents, are what the results rest on. The proofs, the packet and the text
+        of the fifth round were written by GLM 5.4; apart from the mechanical checks, the reviews
+        by Gemini Neon (High) listed under review are the only checks made of them, and no human
+        has read them.
       prompting_notes: >-
         The Lean proofs and the scripts were written by the agents from the reviewer's text and
         the project notes, under the author's supervision; the author decides on publication.
   notes: >-
-    All proof obligations of Solution.lean and of the eight files it imports are checked by Lean's
+    All proof obligations of Solution.lean and of the nine files it imports are checked by Lean's
     kernel. The match of the upstream definitions and statement is a word-for-word text comparison
     of Pinned.lean and Challenge.lean against the pinned files (SHA-256 digests in NOTICE), not a
     Lean proof; the statement identity between Challenge.lean, Solution.lean and the backing
@@ -609,15 +739,17 @@ automation:
 fidelity:
   divergences: >-
     The entry proves Tuza's inequality for books over triangle-free cores, for graphs with two
-    vertices meeting every triangle and for graphs with three vertices meeting every triangle of
-    which one forms no diamond with either of the other two, not the conjecture erdos_167, which
+    vertices meeting every triangle, for graphs with three vertices meeting every triangle of
+    which one forms no diamond with either of the other two, and for graphs with a set of at least
+    two vertices meeting every triangle whose hub graph has no cycle, not the conjecture erdos_167, which
     stays open, and not its K5-free case. The definitions IsTrianglePacking and
     CanBeMadeTriangleFree and the proposition erdos_167 are reproduced word for word from
     FormalConjectures/ErdosProblems/167.lean and
     FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean at commit
     92123779a5974d3bdd8e5b662b8e9f1fad8d816c; the repository does not bridge them to the
     FormalConjectures environment in Lean, and no theorem is stated as erdos_167 itself.
-    Book167.book_erdos_167, Book167.two_hub_erdos_167 and Book167.three_hub_erdos_167 are the
+    Book167.book_erdos_167, Book167.two_hub_erdos_167, Book167.three_hub_erdos_167,
+    Book167.leaf_peel_erdos_167 and Book167.forest_hub_erdos_167 are the
     implications of erdos_167 for the single graph book C, respectively for the single graph G:
     each is the conjecture restricted to one class, with the deletion bound 2 k of the
     conjecture. Book167.strict_book_erdos_167 is not a restriction of the conjecture but a
@@ -645,6 +777,22 @@ fidelity:
     these hypotheses the absence of the two kinds of 4-clique implies the hypothesis of the
     Three-Hub Theorem (hubTriple_of_no_K4). Book167.K5_free_of_three_hubs is a byproduct of that
     hypothesis, not a step towards the K5-free case of the conjecture.
+    Book167.leaf_peel is stated with the project structure LeafPeel and Book167.forest_hub with
+    the project definitions hubGraphOn and hubGraph (HubForest.lean): three distinct vertices w,
+    j, r meeting every triangle such that w is not adjacent to r and no edge of G outside {j, r}
+    has both ends adjacent to both w and r; respectively a set S of at least two vertices meeting
+    every triangle such that in the graph hubGraph G S, a graph on the vertex type in which two
+    distinct vertices of S are adjacent when G has the edge between them or when some edge of G
+    outside S has both ends adjacent to both, and in which the vertices outside S are isolated,
+    there is no cycle (SimpleGraph.IsAcyclic). Neither assumes that the vertices are independent
+    or non-adjacent, nor the existence of any edge. For an independent set S the hub graph is the
+    overlap graph of the layers of the preprint of Jandhyala, and Book167.forest_hub is then its
+    Theorem 1.5; the step of the Lean proof adapts that preprint's Lemma 5.1. Book167.leaf_peel
+    is the case of Book167.forest_hub in which the hub graph of {w, j, r} has no edge between w
+    and r; it is derived in Lean directly, without the leaf lemma used for Book167.forest_hub.
+    Book167.K5_free_of_forest_hubs is stated without the hypothesis that S has at least two
+    vertices and without the hypothesis that the vertex type is finite; it is a byproduct of the
+    hypothesis, not a step towards the K5-free case of the conjecture.
     Book167.strict_book_lemma and Book167.strict_book_erdos_167 assume that
     the vertex type of the core has a cardinality different from two, which allows cores with a
     single edge and isolated vertices (for which the inequality is strict), instead of assuming at
@@ -653,11 +801,12 @@ fidelity:
     subtractions are the ordinary ones under the hypotheses stated. The project definitions deg,
     Is2Matching, IsMatchingEdges, Even2Matching, Is2Cover, beta, f, IsTriangle, EdgeIn,
     IsTriangleCover, tau, nu, bookAdj, book and K4book (BookCore.lean, Book.lean, Sharp.lean),
-    HubPair (TwoHub.lean) and HubTriple (ThreeHub.lean) are restated in Challenge.lean rather than
+    HubPair (TwoHub.lean), HubTriple (ThreeHub.lean), LeafPeel, hubGraphOn and hubGraph
+    (HubForest.lean) are restated in Challenge.lean rather than
     imported; the text is identical to the source files.
 
 review:
-  status: "agent-reviewed: the nine theorem statements and proofs of versions 0.1.0 and 0.2.0 were reviewed by a model family other than the one that wrote the Lean code and carry forward unchanged into versions 0.2.1, 0.3.0 and 0.3.1; the four theorems added in version 0.3.0 were reviewed by that model family on 25 December 2026, with objections to prose and metadata only, and carry forward unchanged into version 0.3.1; the revised prose of versions 0.2.1 and 0.3.0 and the metadata-only update of version 0.3.1 have had no further independent review; not reviewed by a human"
+  status: "agent-reviewed: the nine theorem statements and proofs of versions 0.1.0 and 0.2.0 were reviewed by a model family other than the one that wrote the Lean code and carry forward unchanged into versions 0.2.1, 0.3.0, 0.3.1 and 0.4.0; the four theorems added in version 0.3.0 were reviewed by that model family on 25 December 2026, with objections to prose and metadata only, and carry forward unchanged into versions 0.3.1 and 0.4.0; the five theorems added in version 0.4.0 were reviewed by that model family on 25 December 2026, with no objection to the mathematics or the Lean kernel checks and with objections to prose and metadata and to one planted fault of the self-test of the companion research packet, which are corrected in this version without a change to any Lean statement or proof; the revised prose of versions 0.2.1, 0.3.0 and 0.4.0, the metadata-only update of version 0.3.1 and the repaired self-test have had no further independent review; not reviewed by a human"
   reviewers:
     - "Independent proof-blind statement check of the Lean statements of version 0.1.0 against the upstream file (Gemini Neon (High), 24 December 2026)"
     - "Independent cross-model blind adversarial review of the Lean proofs and the verification evidence of version 0.1.0 (Gemini Neon (High), 24 December 2026)"
@@ -666,8 +815,10 @@ review:
     - "Independent cross-model blind adversarial review of the Lean proofs, the Gate-0 packet and the verification evidence of version 0.2.0 (Gemini Neon (High), 25 December 2026)"
     - "Independent proof-blind statement check of the Lean statements of version 0.3.0, all thirteen theorems, against the upstream file (Gemini Neon (High), 25 December 2026)"
     - "Independent cross-model blind adversarial review of the Lean proofs, the Gate-0 packet and the verification evidence of version 0.3.0 (Gemini Neon (High), 25 December 2026)"
+    - "Independent proof-blind statement check of the Lean statements of version 0.4.0, all eighteen theorems, against the upstream file (Gemini Neon (High), 25 December 2026)"
+    - "Independent cross-model blind adversarial review of the Lean proofs, the Gate-0 packet and the verification evidence of version 0.4.0 (Gemini Neon (High), 25 December 2026)"
   notes: >-
-    Seven reviews by a model family other than the one that wrote the Lean code (Gemini Neon
+    Nine reviews by a model family other than the one that wrote the Lean code (Gemini Neon
     (High)) were completed; none of them was by a human, and none of them is a Lean proof. Three
     were completed on 24 December 2026 and cover the four theorems of version 0.1.0 only. (1)
     Blind review of the mathematical argument of the first round, with verdict DO NOT ACCEPT: the
@@ -710,13 +861,14 @@ review:
     overviews of TwoHub.lean, StrictBook.lean and Sharp.lean, README.md and this file
     accordingly, with zero changes to any Lean theorem statement, definition or proof term: the
     nine theorem statements and proofs of version 0.2.0 carry forward unchanged into versions
-    0.2.1 and 0.3.0, and the revised prose has had no further independent review. The mechanical
+    0.2.1, 0.3.0, 0.3.1 and 0.4.0, and the revised prose has had no further independent review.
+    The mechanical
     verification of version 0.2.1 by the Palomar Registry passed on 25 December 2026; its
     editorial review found no blocking problem and recorded seven comments on the revised text:
     this review status, the strict deletion theorem described as a restriction of the conjecture
     instead of as a strengthening, the credit for posing the conjecture, and the accounts of the
     exchange argument, of the cover of the Two-Hub Theorem, of the general cover and of the
-    two-endpoint case. They are addressed in this version, and that text has not been reviewed
+    two-endpoint case. They are addressed in version 0.3.0, and that text has not been reviewed
     again. Two reviews were completed on 25 December 2026 and cover version 0.3.0: all thirteen
     theorems, the definition HubTriple restated in Challenge.lean, and this file and README.md.
     (6) Proof-blind statement check, with no author verdict shared, which read only
@@ -740,13 +892,63 @@ review:
     to satisfy the Palomar Registry 300-character limit, bumping CITATION.cff and README.md to
     0.3.1, and updating the preflight workflow request_id, with zero changes to any Lean file,
     comparator.json, or verification script; that metadata edit has not been independently
-    reviewed. For all thirteen theorems the mechanical checks
+    reviewed. For the thirteen theorems of versions 0.3.0 and 0.3.1 the mechanical checks
     have run: lake build, leanchecker kernel replay of every local module, the out-of-band axiom
     audit of the thirteen public theorems and their thirteen backing theorems
     (scripts/lean_gate.py), the Challenge/Solution statement identity
     (scripts/check_statements.py), the Comparator on the thirteen named theorems, and
     second-kernel dry runs. These reviews were made by AI models; they do not replace expert
     review. No human expert has reviewed the Lean source.
+    Version 0.4.0 (25 and 26 December 2026) extends version 0.3.1: its five theorems, the file
+    HubForest.lean, the companion research packet with its verifier and census scripts, and the
+    revised text of README.md and of this file were written by GLM 5.4, the model family that wrote
+    the Lean proofs of the earlier versions. The thirteen theorem statements of version 0.3.0 are
+    unchanged in version 0.4.0, and the eight proof files of version 0.3.0 are byte-identical in
+    versions 0.3.1 and 0.4.0. The mechanical checks have run on this version: lake build, leanchecker
+    kernel replay of the ten local modules with proofs (the nine proof modules and Solution.lean), the
+    out-of-band axiom audit of the eighteen public theorems and their eighteen backing theorems,
+    the Challenge/Solution statement identity with the twenty project definitions and three
+    pinned upstream declarations (twenty-three definitions in all) and fifteen negative controls,
+    the Comparator on the eighteen named theorems, second-kernel dry runs, and the planted-fault
+    self-test of the verifier of the packet. Two reviews by Gemini Neon (High) were completed on
+    25 December 2026 and cover version 0.4.0: all eighteen theorems, the definitions LeafPeel,
+    hubGraphOn and hubGraph restated in Challenge.lean, and this file and README.md. (8)
+    Proof-blind statement check, with no author verdict shared, which read only Challenge.lean,
+    Pinned.lean, comparator.json, this file, README.md and NOTICE and the live upstream files and
+    no proof file: the three upstream declarations still match the pinned upstream files word for
+    word, the twenty project definitions in Challenge.lean were audited, none of the eighteen
+    theorems is vacuous or affected by truncated subtraction, and the verdict on the Lean
+    statements and comparator.json is MATCH / NON-VACUOUS (18/18); its overall verdict is LOCAL
+    FIXES NEEDED, with no blocking finding and three minor findings, on the count of the project
+    definitions, on the sources metadata and on one table row of README.md. It is a text
+    comparison, not a Lean proof. (9) Blind adversarial review, with no author verdict shared: a
+    line-by-line reading of HubForest.lean, Challenge.lean and Solution.lean, the byte identity of
+    the eight version 0.3.0 proof files, a read-only re-execution of the verifier of the round-5
+    research packet with the same output digest, and the kernel, Comparator and second-kernel logs
+    against the exported tree; verdict LOCAL CORRECTIONS NEEDED, with no mathematical or Lean
+    kernel objection to any of the eighteen theorems. The objections of (8) and (9) concerned two
+    passages of the proof overview of README.md (the case of a kept spoke, missing among the cases
+    of a triangle with a deleted edge, and the account of the induction of the Forest Theorem), a
+    count of the project definitions in README.md and in this file that counted the three upstream
+    declarations a second time, the location of the source entry for the results not taken from a
+    source in this file, the table row of README.md for Book167.K5_free_of_forest_hubs, a comment
+    of the preflight workflow, passages of the companion note, and a vertex-index bug in one of the
+    eleven planted faults of the self-test of the verifier of the packet, which made that plant
+    fail on another hypothesis than the one it was meant to drop; the other ten plants failed as
+    intended. They are corrected in this version, with no change to any Lean definition, theorem
+    statement or proof, and with comparator.json, lakefile.toml, lake-manifest.json,
+    lean-toolchain and verify.sh byte-identical to the reviewed tree; the self-test now requires
+    each planted fault to fail with the record of the check it means to trip. Two minor comments
+    are not acted on, so that HubForest.lean and verify.sh stay byte-identical to the reviewed
+    tree: a sentence of the module overview of HubForest.lean about a triangle through an edge of
+    N, which should say that the triangle passes through w as well, and a harmless backslash at
+    the end of a line of verify.sh before an empty line. Before the submission of version 0.4.0,
+    project.name in this file was shortened from 455 to 283 characters to satisfy the Palomar
+    Registry 300-character limit, and the request_id of the preflight workflow was set to
+    pal167book07, the identifier pal167book06 having been used by version 0.3.1; the title of
+    CITATION.cff and the first line of README.md were aligned with the shortened name. The
+    corrected text, the repaired self-test and these metadata edits have not been reviewed
+    again, and any human review is pending.
 
 alignment:
   namespace: "Book167"
@@ -831,6 +1033,95 @@ alignment:
     - source: "Backing theorem of Book167.K5_free_of_three_hubs"
       lean: "Book167.K5_free_of_three_hubs_thm"
       module: "ThreeHub"
+      status: "proved"
+    - source: "For every graph G with three distinct vertices w, j, r that meet every triangle, such that w is not adjacent to r and no edge of G outside {j, r} has both ends adjacent to both w and r, tau G <= 2 * nu G"
+      lean: "Book167.leaf_peel"
+      module: "Solution"
+      status: "proved"
+      note: "Applies leaf_peel_thm (HubForest.lean). A case of Book167.forest_hub: the hub graph of {w, j, r} then has no edge between w and r. It assumes neither independence nor non-adjacency of w and j."
+    - source: "For every graph G with three distinct vertices w, j, r that meet every triangle, such that w is not adjacent to r and no edge of G outside {j, r} has both ends adjacent to both w and r: if every triangle packing of G has at most k members, G can be made triangle-free by deleting at most 2 * k edges"
+      lean: "Book167.leaf_peel_erdos_167"
+      module: "Solution"
+      status: "proved"
+      note: "Applies leaf_peel_erdos_167_thm (HubForest.lean)."
+    - source: "For every graph G with a set S of at least two vertices that meets every triangle and whose hub graph hubGraph G S has no cycle, tau G <= 2 * nu G"
+      lean: "Book167.forest_hub"
+      module: "Solution"
+      status: "proved"
+      note: "Applies forest_hub_thm (HubForest.lean). For an independent set S this is Theorem 1.5 of Jandhyala's preprint; what is proved beyond it is that S need not be independent. The step of the proof adapts Lemma 5.1 of that preprint."
+    - source: "For every graph G with a set S of at least two vertices that meets every triangle and whose hub graph hubGraph G S has no cycle: if every triangle packing of G has at most k members, G can be made triangle-free by deleting at most 2 * k edges"
+      lean: "Book167.forest_hub_erdos_167"
+      module: "Solution"
+      status: "proved"
+      note: "Applies forest_hub_erdos_167_thm (HubForest.lean)."
+    - source: "Every graph with a set of vertices meeting every triangle whose hub graph has no cycle is K5-free"
+      lean: "Book167.K5_free_of_forest_hubs"
+      module: "Solution"
+      status: "proved"
+      note: "Applies K5_free_of_forest_hubs_thm (HubForest.lean)."
+    - source: "Backing theorem of Book167.leaf_peel"
+      lean: "Book167.leaf_peel_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "Backing theorem of Book167.leaf_peel_erdos_167"
+      lean: "Book167.leaf_peel_erdos_167_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "Backing theorem of Book167.forest_hub"
+      lean: "Book167.forest_hub_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "Backing theorem of Book167.forest_hub_erdos_167"
+      lean: "Book167.forest_hub_erdos_167_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "Backing theorem of Book167.K5_free_of_forest_hubs"
+      lean: "Book167.K5_free_of_forest_hubs_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "For every graph G and every hub set S with an elimination order (HubPeel G S), tau G <= 2 * nu G"
+      lean: "Book167.hubPeel_thm"
+      module: "HubForest"
+      status: "proved"
+    - source: "For every graph G, every hub set S with an elimination order (HubPeel G S) and every bound k on the sizes of the triangle packings of G, there is a triangle cover of G of size at most 2 * k"
+      lean: "Book167.hubPeel_cover_le"
+      module: "HubForest"
+      status: "proved"
+    - source: "For a matching N inside the layer of w off S (the edges with both ends adjacent to w and outside S), every triangle packing T of the graph lpPeeled G w N (G without the edges of N and without the spokes from w to the ends of N), together with the triangles {w} ∪ e, e in N, is a triangle packing of G of size |T| + |N|"
+      lean: "Book167.lpPeeled_isTrianglePacking"
+      module: "HubForest"
+      status: "proved"
+    - source: "If every triangle of G meets w or a vertex of S and N is a largest matching of the layer of w off insert w S, then every triangle of lpPeeled G w N meets a vertex of S"
+      lean: "Book167.lpPeeled_meets"
+      module: "HubForest"
+      status: "proved"
+      note: "The maximality of N is a hypothesis: a triangle {w, x, y} of the peeled graph avoiding S would have xy in the layer, off N and with no end on N."
+    - source: "If every triangle of G meets w or a vertex of S and N is a largest matching of the layer of w off insert w S, then every edge of N has an end x such that every vertex adjacent to x and to w outside insert w S is an end of N"
+      lean: "Book167.exists_bound_end"
+      module: "HubForest"
+      status: "proved"
+      note: "The leaf rule of Lemma 5.1 of Jandhyala's preprint: otherwise two vertices off N, one at each end of the edge, would enlarge the matching, and a common one would form a triangle avoiding every hub."
+    - source: "At a step with the hub w and its partner j: if every triangle of G meets w or a vertex of S, w is not in S, j is in S, N is a set of edges with both ends adjacent to w and outside insert w S, D is the set of edges of N whose ends are all adjacent to j and none of whose spokes from j is in X', no edge of G outside insert w S with both ends adjacent to w has both ends adjacent to a vertex of S other than j, w is adjacent to no vertex of S other than j, X' is a triangle cover of lpPeeled G w N, every vertex of O is adjacent to j with its spoke from j not in X' and is bound (every vertex adjacent to it and to w outside insert w S is an end of N), no edge of N joins two vertices of O, every edge of D has a vertex in O, and Y contains the spokes from j to the vertices of O when w and j are adjacent and contains D otherwise, then every triangle of G contains an edge of X', or a spoke from w to a vertex of the ends of N outside O, or an edge of Y"
+      lean: "Book167.coverMeets"
+      module: "HubForest"
+      status: "proved"
+      note: "The cover of a step. That N is a matching is not a hypothesis here; it is one of the packing lemma lpPeeled_isTrianglePacking."
+    - source: "For three vertices w, j, r as in the Leaf-Peel Theorem (LeafPeel G w j r), the set {w, j, r} has an elimination order: w is peeled with partner j"
+      lean: "Book167.hubPeel_of_leafPeel"
+      module: "HubForest"
+      status: "proved"
+    - source: "For a set S of at least two vertices meeting every triangle of G whose hub graph hubGraph G S has no cycle, S has an elimination order (HubPeel G S)"
+      lean: "Book167.hubPeel_of_isAcyclic"
+      module: "HubForest"
+      status: "proved"
+      note: "The leaf lemma is applied to a hub with at most one neighbour in the hub graph; the induction carries the condition that each hub peeled earlier is adjacent in G to at most one of the hubs left."
+    - source: "If G' is a subgraph of G, S₁ ⊆ S₂ and T₂ ⊆ T₁, then hubGraphOn G' S₁ T₁ is a subgraph of hubGraphOn G S₂ T₂"
+      lean: "Book167.hubGraphOn_mono"
+      module: "HubForest"
+      status: "proved"
+    - source: "A graph without cycles on a finite vertex type has, in every nonempty finite set S of vertices containing both ends of every edge, a vertex adjacent to at most one vertex"
+      lean: "SimpleGraph.IsAcyclic.exists_adj_subsingleton"
+      module: "HubForest"
       status: "proved"
     - source: "Backing theorem of Book167.book_inequality"
       lean: "Book167.book_inequality_thm"
@@ -1001,4 +1292,7 @@ acknowledgements: >-
     Mathlib community, Lean FRO, the Formal Conjectures authors, the maintainers of
     erdosproblems.com, and the authors of the prior work cited above, including Gregory Puleo
     (for joins of an independent set with a triangle-free graph) and Vamshi Jandhyala (for the
-    independent-set cases of the two-vertex and the three-vertex statements).
+    independent-set cases of the two-vertex and the three-vertex statements; for Theorem 1.5 of his
+    preprint, of which the Forest Theorem is an extension to hub sets that need not be
+    independent; and for the leaf rule, Lemma 5.1 of that preprint, which the step of the proof
+    of the Forest Theorem adapts).

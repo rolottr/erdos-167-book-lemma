@@ -6,8 +6,10 @@ checks are `lake build`, `leanchecker` and the out-of-band axiom audit of script
 statement match between Challenge.lean and Solution.lean that a registry makes is `lake comparator`.
 Four negative controls at the end show that the comparison fails on a changed statement, a missing
 statement, a changed definition and a Solution that differs from the Challenge; three further ones do
-the same for the theorems and the definition added in version 0.2.0, and four for version 0.3.0
-(the last one for an `omit ... in` prefix dropped before a compared theorem).
+the same for the theorems and the definition added in version 0.2.0, four for version 0.3.0
+(the last one for an `omit ... in` prefix dropped before a compared theorem), and four for version
+0.4.0 (a changed statement, a changed definition, a changed statement in the Solution, and a dropped
+`omit ... in` prefix).
 """
 import re
 import sys
@@ -21,7 +23,10 @@ BACKING = {"book_inequality": "BookInequality.lean", "book_lemma": "Book.lean",
            "strict_book_erdos_167": "StrictBook.lean", "two_hub": "TwoHub.lean",
            "two_hub_erdos_167": "TwoHub.lean", "three_hub": "ThreeHub.lean",
            "three_hub_erdos_167": "ThreeHub.lean", "three_hub_k4": "ThreeHub.lean",
-           "K5_free_of_three_hubs": "ThreeHub.lean"}
+           "K5_free_of_three_hubs": "ThreeHub.lean",
+           "leaf_peel": "HubForest.lean", "leaf_peel_erdos_167": "HubForest.lean",
+           "forest_hub": "HubForest.lean", "forest_hub_erdos_167": "HubForest.lean",
+           "K5_free_of_forest_hubs": "HubForest.lean"}
 # definition -> source file
 DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pinned.lean",
                "erdos_167": "Pinned.lean",
@@ -30,7 +35,9 @@ DEFINITIONS = {"IsTrianglePacking": "Pinned.lean", "CanBeMadeTriangleFree": "Pin
                "f": "BookCore.lean",
                "IsTriangle": "Book.lean", "EdgeIn": "Book.lean", "IsTriangleCover": "Book.lean",
                "tau": "Book.lean", "nu": "Book.lean", "bookAdj": "Book.lean", "book": "Book.lean",
-               "K4book": "Sharp.lean", "HubPair": "TwoHub.lean", "HubTriple": "ThreeHub.lean"}
+               "K4book": "Sharp.lean", "HubPair": "TwoHub.lean", "HubTriple": "ThreeHub.lean",
+               "LeafPeel": "HubForest.lean", "hubGraphOn": "HubForest.lean",
+               "hubGraph": "HubForest.lean"}
 
 
 def norm(s):
@@ -146,6 +153,18 @@ def main():
         ("a dropped `omit ... in` prefix before K5_free_of_three_hubs in Challenge.lean (version 0.3.0)", "challenge",
          lambda t: t.replace("omit [Fintype V] in\n/-- The statement of `K5_free_of_three_hubs_thm`",
                               "/-- The statement of `K5_free_of_three_hubs_thm`", 1)),
+        ("a changed statement added in 0.4.0 (leaf_peel: LeafPeel G w j r -> LeafPeel G w r j)", "challenge",
+         lambda t: t.replace("theorem leaf_peel {G : SimpleGraph V} {w j r : V} (h : LeafPeel G w j r) : tau G ≤ 2 * nu G := by",
+                             "theorem leaf_peel {G : SimpleGraph V} {w j r : V} (h : LeafPeel G w r j) : tau G ≤ 2 * nu G := by", 1)),
+        ("a changed definition added in 0.4.0 (hubGraph: hubGraphOn G S S -> hubGraphOn G S ∅)", "challenge",
+         lambda t: t.replace("def hubGraph (G : SimpleGraph V) (S : Finset V) : SimpleGraph V := hubGraphOn G S S",
+                             "def hubGraph (G : SimpleGraph V) (S : Finset V) : SimpleGraph V := hubGraphOn G S ∅", 1)),
+        ("a changed statement added in 0.4.0 (forest_hub: 2 * nu -> 3 * nu in Solution)", "solution",
+         lambda t: t.replace("    tau G ≤ 2 * nu G :=\n  forest_hub_thm hS hmeets hacy",
+                             "    tau G ≤ 3 * nu G :=\n  forest_hub_thm hS hmeets hacy", 1)),
+        ("a dropped `omit ... in` prefix before K5_free_of_forest_hubs in Challenge.lean (version 0.4.0)", "challenge",
+         lambda t: t.replace("omit [Fintype V] [DecidableEq V] in\n/-- The statement of `K5_free_of_forest_hubs_thm`",
+                              "/-- The statement of `K5_free_of_forest_hubs_thm`", 1)),
     ]
     for label, which, mutate in controls:
         c2 = mutate(challenge_text) if which == "challenge" else challenge_text
